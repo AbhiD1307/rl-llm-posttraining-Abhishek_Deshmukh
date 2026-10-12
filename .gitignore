@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+wandb/
+outputs/
+checkpoints/
+*.safetensors
+*.bin
+.ipynb_checkpoints/
+.DS_Store
