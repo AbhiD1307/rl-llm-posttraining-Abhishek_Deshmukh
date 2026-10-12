@@ -13,18 +13,18 @@ no mental-health tasks, and is separate from my CSS 601 thesis work.
 
 ## Labs
 
-Work is sent to Dr. Si every other Wednesday (check-ins).
+Work is sent to Dr. Si every Monday by 11:59 pm.
 
-| Check-in | Lab | What it does |
+| Week (Monday) | Lab | What it does |
 | --- | --- | --- |
-| Oct 28 | `labs/01_reinforce_cartpole.py` | REINFORCE from scratch on CartPole |
-| Oct 28 | `labs/02_ppo_cartpole.py` | PPO with stable-baselines3, compared to REINFORCE |
-| Oct 28 | `labs/03_reward_model.py` | Train a Bradley-Terry reward model on preference pairs |
-| Nov 11 | `labs/04_dpo.py` | DPO fine-tune of a 0.5B model |
-| Nov 11 | `labs/05_grpo_gsm8k.py` | GRPO on GSM8K with a correctness reward |
-| Nov 25 | `labs/06_reward_hacking.py` | GRPO with a deliberately flawed reward, to observe hacking |
-| Nov 25 | `labs/07_mitigation.py` | Same setup with KL penalty + robust reward, compared to the hacking run |
-| Dec 9 | `labs/08_eval_rubric.py` | Score outputs with a rubric and measure rater agreement |
+| 1 (Oct 19) | `labs/01_reinforce_cartpole.py` | REINFORCE from scratch on CartPole |
+| 1 (Oct 19) | `labs/02_ppo_cartpole.py` | PPO with stable-baselines3, compared to REINFORCE |
+| 2 (Oct 26) | `labs/03_reward_model.py` | Train a Bradley-Terry reward model on preference pairs |
+| 3 (Nov 2) | `labs/04_dpo.py` | DPO fine-tune of a 0.5B model |
+| 4 (Nov 9) | `labs/05_grpo_gsm8k.py` | GRPO on GSM8K with a correctness reward |
+| 5 (Nov 16) | `labs/06_reward_hacking.py` | GRPO with a deliberately flawed reward, to observe hacking |
+| 6 (Nov 23) | `labs/07_mitigation.py` | Same setup with KL penalty + robust reward, compared to the hacking run |
+| 7 (Nov 30) | `labs/08_eval_rubric.py` | Score outputs with a rubric and measure rater agreement |
 
 Shared reward functions live in `labs/rewards.py`.
 
@@ -57,6 +57,6 @@ results/     saved metrics and sample outputs (large checkpoints are git-ignored
 ## Deliverables
 
 Each week: an Activity Report and a Learning Document in `reports/weekNN/`,
-sent in pairs at each bi-weekly Wednesday check-in.
-Paper milestones: proposal (Oct 14), annotated bibliography (Nov 11),
-full draft (Nov 25), final paper (Dec 9).
+sent every Monday.
+Paper milestones: proposal (Oct 19), annotated bibliography (Nov 9),
+full draft (Nov 23), final paper (Dec 7).

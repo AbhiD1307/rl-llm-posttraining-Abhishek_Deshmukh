@@ -1,7 +1,7 @@
 # A Taxonomy of Reward Hacking in RL Post-Training of Language Models
 
-Working outline. Milestones: proposal Oct 14 · annotated bibliography Nov 11 ·
-full draft Nov 25 · final Dec 9.
+Working outline. Milestones: proposal Oct 19 · annotated bibliography Nov 9 ·
+full draft Nov 23 · final Dec 7.
 
 1. **Introduction** – why reward design decides the outcome of RL post-training; contributions.
 2. **Background** – RLHF with PPO, DPO, GRPO and verifiable rewards; Goodhart's law.
