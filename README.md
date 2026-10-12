@@ -13,18 +13,19 @@ no mental-health tasks, and is separate from my CSS 601 thesis work.
 
 ## Labs
 
-Work is sent to Dr. Si every Monday by 11:59 pm.
+Work is sent to Dr. Si every Monday by 11:59 pm. Week 1 (Oct 12) is the kickoff; labs start in Week 2.
 
 | Week (Monday) | Lab | What it does |
 | --- | --- | --- |
-| 1 (Oct 19) | `labs/01_reinforce_cartpole.py` | REINFORCE from scratch on CartPole |
-| 1 (Oct 19) | `labs/02_ppo_cartpole.py` | PPO with stable-baselines3, compared to REINFORCE |
-| 2 (Oct 26) | `labs/03_reward_model.py` | Train a Bradley-Terry reward model on preference pairs |
-| 3 (Nov 2) | `labs/04_dpo.py` | DPO fine-tune of a 0.5B model |
-| 4 (Nov 9) | `labs/05_grpo_gsm8k.py` | GRPO on GSM8K with a correctness reward |
-| 5 (Nov 16) | `labs/06_reward_hacking.py` | GRPO with a deliberately flawed reward, to observe hacking |
-| 6 (Nov 23) | `labs/07_mitigation.py` | Same setup with KL penalty + robust reward, compared to the hacking run |
-| 7 (Nov 30) | `labs/08_eval_rubric.py` | Score outputs with a rubric and measure rater agreement |
+| 2 (Oct 19) | `labs/01_reinforce_cartpole.py` | REINFORCE from scratch on CartPole |
+| 2 (Oct 19) | `labs/02_ppo_cartpole.py` | PPO with stable-baselines3, compared to REINFORCE |
+| 2 (Oct 19) | `labs/plot_week1.py` | Plot learning curves for the report |
+| 3 (Oct 26) | `labs/03_reward_model.py` | Train a Bradley-Terry reward model on preference pairs |
+| 4 (Nov 2) | `labs/04_dpo.py` | DPO fine-tune of a 0.5B model |
+| 5 (Nov 9) | `labs/05_grpo_gsm8k.py` | GRPO on GSM8K with a correctness reward |
+| 6 (Nov 16) | `labs/06_reward_hacking.py` | GRPO with a deliberately flawed reward, to observe hacking |
+| 7 (Nov 23) | `labs/07_mitigation.py` | Same setup with KL penalty + robust reward, compared to the hacking run |
+| 8 (Nov 30) | `labs/08_eval_rubric.py` | Score outputs with a rubric and measure rater agreement |
 
 Shared reward functions live in `labs/rewards.py`.
 
