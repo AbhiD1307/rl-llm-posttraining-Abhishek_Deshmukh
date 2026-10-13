@@ -12,28 +12,47 @@ models. It contains no iCare data and is separate from my CSS 601 thesis work.
 
 ## Current status: Week 1 (Oct 12), kickoff
 
-- `labs/00_check_env.py`: verifies the environment setup
-- `labs/01_reinforce_cartpole.py`: REINFORCE baseline, smoke-tested this week (full lab in Week 2)
-- `reports/week01/`: Kickoff Report and Learning Document
-- `docs/`: project proposal
+- `labs/week1/code/00_check_env.py`: verifies the environment setup
+- `labs/week1/code/01_reinforce_cartpole.py`: REINFORCE with/without a baseline, smoke-tested over 5 seeds (full lab in Week 2)
+- `labs/week1/code/analyze_week1.py`: analysis of those runs → `result/week1_result/week1_results.xlsx`, CSV, and a learning-curve plot
+- `report/week1_report/`: Kickoff Report and Learning Document
 
-Work is sent to Dr. Si every Monday by 11:59 pm. Later weeks' code and the
-timeline will be added as the semester progresses.
+**Week 1 result:** 8 of 10 runs beat a random policy (23.7) within 50 episodes. Over
+5 seeds the baseline was not significantly better (p = 0.71), and 2 baseline runs
+collapsed. Details in `report/week1_report/ACTIVITY_REPORT.md`.
+
+The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
+Work is sent to Dr. Si every Monday by 11:59 pm. Later weeks' code is added as each week is done.
 
 ## Setup
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python labs/00_check_env.py
-python labs/01_reinforce_cartpole.py --quick
+python labs/week1/code/00_check_env.py
+for s in 0 1 2 3 4; do
+  python labs/week1/code/01_reinforce_cartpole.py --quick --seed $s
+  python labs/week1/code/01_reinforce_cartpole.py --quick --no-baseline --seed $s
+done
+python labs/week1/code/analyze_week1.py
 ```
 
 ## Layout
 
+Code, reports and results each have their own top-level folder, with one
+subfolder per week.
+
 ```
-labs/      lab code
-reports/   weekly reports (reports/weekNN/)
-docs/      proposal
-results/   saved metrics
+labs/
+  week1/
+    code/          00_check_env.py, 01_reinforce_cartpole.py, analyze_week1.py
+    README.md      what each file does and how to run it
+report/
+  week1_report/    Kickoff Report and Learning Document (Markdown + PDF), timeline plan PDF
+result/
+  week1_result/    raw runs (JSON), week1_results.xlsx, CSV, learning-curve plot
+ROADMAP.md         plan for Weeks 2-9
+requirements.txt
 ```
+
+Later weeks follow the same pattern: `labs/week2/code/`, `report/week2_report/`, `result/week2_result/`.

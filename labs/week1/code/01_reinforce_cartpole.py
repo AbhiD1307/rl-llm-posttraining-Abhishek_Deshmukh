@@ -4,8 +4,8 @@ Learning goals: policy, return, discounting, the policy-gradient estimator,
 and why a baseline reduces variance.
 
 Usage:
-    python labs/01_reinforce_cartpole.py --episodes 500
-    python labs/01_reinforce_cartpole.py --episodes 500 --no-baseline
+    python labs/week1/code/01_reinforce_cartpole.py --episodes 500
+    python labs/week1/code/01_reinforce_cartpole.py --episodes 500 --no-baseline
 """
 import argparse
 import json
@@ -15,6 +15,8 @@ import gymnasium as gym
 import numpy as np
 import torch
 import torch.nn as nn
+
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "result", "week1_result")
 
 
 class Policy(nn.Module):
@@ -78,11 +80,12 @@ def main():
         if (ep + 1) % 25 == 0:
             print(f"episode {ep + 1:4d}  avg return (last 25): {np.mean(history[-25:]):.1f}")
 
-    os.makedirs("results", exist_ok=True)
+    os.makedirs(RESULTS, exist_ok=True)
     tag = "nobaseline" if args.no_baseline else "baseline"
-    with open(f"results/01_reinforce_{tag}.json", "w") as f:
+    out = os.path.join(RESULTS, f"01_reinforce_{tag}_seed{args.seed}.json")
+    with open(out, "w") as f:
         json.dump({"episode_returns": history, "args": vars(args)}, f)
-    print(f"Saved results/01_reinforce_{tag}.json")
+    print(f"Saved {os.path.relpath(out)}")
 
 
 if __name__ == "__main__":

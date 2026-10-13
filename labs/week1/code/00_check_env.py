@@ -1,13 +1,13 @@
 """Week 1: environment check. Verifies the packages needed for the first labs.
 
 Usage:
-    python labs/00_check_env.py
+    python labs/week1/code/00_check_env.py
 """
 import importlib
 import platform
 import sys
 
-PACKAGES = ["torch", "gymnasium", "numpy", "matplotlib"]
+PACKAGES = ["torch", "gymnasium", "numpy", "matplotlib", "pandas", "scipy", "openpyxl"]
 
 
 def main():
