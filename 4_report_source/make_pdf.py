@@ -5,10 +5,10 @@ page). Images are resolved relative to each Markdown file, and $...$ math is
 rendered with MathJax.
 
 Usage:
-    python report_source/make_pdf.py report_source/week1/ACTIVITY_REPORT.md \
-        report_source/week1/LEARNING_DOC.md \
-        --out report/week1/Week1_Kickoff_Report_and_Learning_Document.pdf
-    python report_source/make_pdf.py ROADMAP.md --out report/week1/Timeline_Plan_Weeks2-9.pdf
+    python 4_report_source/make_pdf.py 4_report_source/week1/ACTIVITY_REPORT.md \
+        4_report_source/week1/LEARNING_DOC.md \
+        --out 3_report/week1/Week1_Kickoff_Report_and_Learning_Document.pdf
+    python 4_report_source/make_pdf.py ROADMAP.md --out 3_report/week1/Timeline_Plan_Weeks2-9.pdf
 """
 import argparse
 import os

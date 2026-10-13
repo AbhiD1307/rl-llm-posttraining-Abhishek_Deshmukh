@@ -38,7 +38,7 @@ Week 1 showed that one seed can mislead: seed 0 suggested a large baseline benef
 but 5 seeds showed no significant difference. So every week:
 - Run **at least 3 seeds** (5 for cheap CPU labs) and report mean, spread and per-seed values.
 - Keep a **reference point**: random policy, base model, or the honest-reward run.
-- Export results to **`result/weekN/weekN_results.xlsx`** (summary, per-run and raw sheets) plus a plot.
+- Export results to **`2_result/weekN/weekN_results.xlsx`** (summary, per-run and raw sheets) plus a plot.
 - Write down what was **expected before running** and compare it afterwards.
 - Log GPU runs in Weights & Biases. Keep large checkpoints out of git.
 

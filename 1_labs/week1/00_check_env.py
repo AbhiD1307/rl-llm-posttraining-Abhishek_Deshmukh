@@ -1,7 +1,7 @@
 """Week 1: environment check. Verifies the packages needed for the first labs.
 
 Usage:
-    python labs/week1/00_check_env.py
+    python 1_labs/week1/00_check_env.py
 """
 import importlib
 import platform
