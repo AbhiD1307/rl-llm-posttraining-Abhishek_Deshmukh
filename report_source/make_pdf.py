@@ -1,10 +1,14 @@
 """Convert Markdown reports to PDF (Markdown -> HTML -> headless Chrome).
 
-Images are resolved relative to each Markdown file, and $...$ math is
+Several Markdown files can be combined into one PDF (each starts on a new
+page). Images are resolved relative to each Markdown file, and $...$ math is
 rendered with MathJax.
 
 Usage:
-    python report/make_pdf.py report/week1_report/ACTIVITY_REPORT.md out.pdf [--title "..."]
+    python report_source/make_pdf.py report_source/week1/ACTIVITY_REPORT.md \
+        report_source/week1/LEARNING_DOC.md \
+        --out report/week1/Week1_Kickoff_Report_and_Learning_Document.pdf
+    python report_source/make_pdf.py ROADMAP.md --out report/week1/Timeline_Plan_Weeks2-9.pdf
 """
 import argparse
 import os
@@ -34,6 +38,7 @@ img { max-width: 100%; display: block; margin: 8pt auto; page-break-inside: avoi
 """
 
 MATH = re.compile(r"\$(.+?)\$")
+IMG_SRC = re.compile(r'src="(?!https?:|file:|/)([^"]+)"')
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+\.)\s")
 
 
@@ -51,15 +56,22 @@ def separate_lists(md_text):
     return "\n".join(out)
 
 
-def to_html(md_text, base_dir, title):
-    # Protect math from the Markdown parser (underscores, asterisks, backslashes).
-    maths = []
+def to_html(sources, title):
+    """Render one or more Markdown files into a single HTML page, each starting on a new page."""
+    maths, parts = [], []
 
     def stash(m):
         maths.append(m.group(0))
         return f"MATHPLACEHOLDER{len(maths) - 1}X"
 
-    body = markdown.markdown(MATH.sub(stash, separate_lists(md_text)), extensions=["tables", "fenced_code"])
+    for src in sources:
+        base = os.path.dirname(src)
+        body = markdown.markdown(MATH.sub(stash, separate_lists(open(src).read())),
+                                 extensions=["tables", "fenced_code"])
+        # Make relative image paths absolute so every source keeps its own base folder.
+        body = IMG_SRC.sub(lambda m: f'src="file://{os.path.normpath(os.path.join(base, m.group(1)))}"', body)
+        parts.append(body)
+    body = '<div style="page-break-before: always"></div>'.join(parts)
     for i, m in enumerate(maths):
         body = body.replace(f"MATHPLACEHOLDER{i}X", m.replace("<", "&lt;"))
     mathjax = ""
@@ -67,19 +79,17 @@ def to_html(md_text, base_dir, title):
         mathjax = ("<script>MathJax={tex:{inlineMath:[['$','$']]},svg:{fontCache:'global'}};</script>"
                    '<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>')
     return (f'<!doctype html><html><head><meta charset="utf-8"><title>{title}</title>'
-            f'<base href="file://{base_dir}/"><style>{CSS}</style>{mathjax}</head>'
-            f"<body>{body}</body></html>")
+            f"<style>{CSS}</style>{mathjax}</head><body>{body}</body></html>")
 
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("src")
-    p.add_argument("out")
+    p.add_argument("sources", nargs="+", help="Markdown file(s), combined in this order")
+    p.add_argument("--out", required=True, help="output PDF path")
     p.add_argument("--title", default="")
     args = p.parse_args()
 
-    src = os.path.abspath(args.src)
-    html = to_html(open(src).read(), os.path.dirname(src), args.title)
+    html = to_html([os.path.abspath(s) for s in args.sources], args.title)
     with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as f:
         f.write(html)
     subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",

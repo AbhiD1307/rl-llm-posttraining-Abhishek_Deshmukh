@@ -4,8 +4,8 @@ Learning goals: policy, return, discounting, the policy-gradient estimator,
 and why a baseline reduces variance.
 
 Usage:
-    python labs/week1/code/01_reinforce_cartpole.py --episodes 500
-    python labs/week1/code/01_reinforce_cartpole.py --episodes 500 --no-baseline
+    python labs/week1/01_reinforce_cartpole.py --episodes 500
+    python labs/week1/01_reinforce_cartpole.py --episodes 500 --no-baseline
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "result", "week1_result")
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1")
 
 
 class Policy(nn.Module):
