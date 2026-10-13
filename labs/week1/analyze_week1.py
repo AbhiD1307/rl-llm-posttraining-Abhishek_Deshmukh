@@ -4,20 +4,20 @@ Measures a random-policy reference, summarizes every run, tests whether the
 baseline helps (paired over seeds), and writes an Excel workbook, a CSV and a
 learning-curve plot for the Kickoff Report.
 
-Usage (after running 01_reinforce_cartpole.py for each seed and variant):
-    python 1_labs/week1/analyze_week1.py
+Usage (after running reinforce_cartpole.py for each seed and variant):
+    python labs/week1/analyze_week1.py
 """
+
 import glob
 import json
 import os
-
 import gymnasium as gym
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy import stats
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "2_result", "week1")
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1")
 THRESHOLD = 100  # "clearly learning": well above the random policy
 COLORS = {"baseline": "#2a78d6", "nobaseline": "#eb6834"}
 LABELS = {"baseline": "With baseline", "nobaseline": "No baseline"}
@@ -64,7 +64,7 @@ def summarize_run(r):
 def main():
     runs = load_runs()
     if not runs:
-        print("No results found. Run 1_labs/week1/01_reinforce_cartpole.py first.")
+        print("No results found. Run labs/week1/01_reinforce_cartpole.py first.")
         return
 
     rand = random_policy_returns()
