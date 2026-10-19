@@ -22,7 +22,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week2")
+WEEK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week2")
+JSON_DIR = os.path.join(WEEK, "json")      # raw runs (input)
+RESULTS = os.path.join(WEEK, "xlsx_png")   # Excel, CSV and plots (output)
 SOLVED = 475
 WINDOW = 20
 BLUE, ORANGE = "#2a78d6", "#eb6834"
@@ -66,7 +68,7 @@ def style(ax):
 
 
 def load(pattern):
-    return [json.load(open(p)) for p in sorted(glob.glob(os.path.join(RESULTS, pattern)))]
+    return [json.load(open(p)) for p in sorted(glob.glob(os.path.join(JSON_DIR, pattern)))]
 
 
 def main():
@@ -190,6 +192,7 @@ def main():
     rf_ent = pd.DataFrame(rf_entropy)
     rf_ent.index = rf_ent.index + 1
     rf_ent.index.name = "episode"
+    os.makedirs(RESULTS, exist_ok=True)
     with pd.ExcelWriter(os.path.join(RESULTS, "week2_results.xlsx")) as xl:
         summary.to_excel(xl, sheet_name="Summary", index=False)
         tests.to_excel(xl, sheet_name="Tests", index=False)

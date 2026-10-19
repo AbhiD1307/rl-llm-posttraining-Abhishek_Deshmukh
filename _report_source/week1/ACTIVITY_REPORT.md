@@ -18,7 +18,7 @@ Set up the project, the development environment and the repository, and plan the
 
 ### Smoke-test results (CartPole-v1, 50 episodes per run, 5 seeds)
 
-Mean over 5 seeds (full numbers in `result/week1/week1_results.xlsx`):
+Mean over 5 seeds (full numbers in `result/week1/xlsx_png/week1_results.xlsx`):
 
 | Variant | Avg return, eps 1-25 | Avg return, eps 26-50 | Std over seeds (eps 26-50) | Best episode |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ Mean over 5 seeds (full numbers in `result/week1/week1_results.xlsx`):
 | No baseline | 27.3 | 52.9 | 21.1 | 165 |
 | Random policy (100 episodes, measured) | – | 23.7 | 12.3 | 63 |
 
-*Source:* `result/week1/week1_results.xlsx`, sheet **Summary** (computed from the 10 raw run files in `result/week1/`).
+*Source:* `result/week1/xlsx_png/week1_results.xlsx`, sheet **Summary** (computed from the 10 raw run files in `result/week1/json/`).
 
 Per seed, average return over episodes 26-50:
 
@@ -35,15 +35,15 @@ Per seed, average return over episodes 26-50:
 | With baseline | 83.0 | 9.8 | 9.4 | **182.0** | 55.4 |
 | No baseline | 55.4 | 59.0 | 40.4 | 26.8 | **82.8** |
 
-*Source:* `result/week1/week1_results.xlsx`, sheet **Per run**, column `avg_second_half`. Each value is the mean of
-episodes 26-50 in `result/week1/01_reinforce_<variant>_seed<N>.json`; the episode-by-episode
-returns are in sheet **Episode returns** and `result/week1/week1_episode_returns.csv`.
+*Source:* `result/week1/xlsx_png/week1_results.xlsx`, sheet **Per run**, column `avg_second_half`. Each value is the mean of
+episodes 26-50 in `result/week1/json/01_reinforce_<variant>_seed<N>.json`; the episode-by-episode
+returns are in sheet **Episode returns** and `result/week1/xlsx_png/week1_episode_returns.csv`.
 
 Paired comparison over the 5 seeds: the baseline is better in 2 of 5 seeds, with a
 mean difference of +15.0 return. This is not statistically significant
-(paired t = 0.40, p = 0.71). *Source:* `result/week1/week1_results.xlsx`, sheet **Baseline test**.
+(paired t = 0.40, p = 0.71). *Source:* `result/week1/xlsx_png/week1_results.xlsx`, sheet **Baseline test**.
 
-![Learning curves](../../result/week1/week1_learning_curves.png)
+![Learning curves](../../result/week1/xlsx_png/week1_learning_curves.png)
 
 **What the results show**
 1. **The code works.** 8 of 10 runs beat the random policy (23.7) by episode 50,
@@ -67,10 +67,10 @@ mean difference of +15.0 return. This is not statistically significant
 5 seeds gives low statistical power. Week 2 runs 500 episodes, more seeds, and
 a learning-rate check (1e-2 vs 1e-3), and adds PPO.
 
-**Files:** `result/week1/01_reinforce_<variant>_seed<N>.json` (raw returns),
-`result/week1/week1_results.xlsx` (sheets: Summary, Baseline test, Per run,
-Episode returns, Random policy), `result/week1/week1_episode_returns.csv`,
-`result/week1/week1_learning_curves.png`.
+**Files:** `result/week1/json/01_reinforce_<variant>_seed<N>.json` (raw returns),
+`result/week1/xlsx_png/week1_results.xlsx` (sheets: Summary, Baseline test, Per run,
+Episode returns, Random policy), `result/week1/xlsx_png/week1_episode_returns.csv`,
+`result/week1/xlsx_png/week1_learning_curves.png`.
 
 **Reproduce:**
 ```bash

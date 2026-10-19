@@ -22,7 +22,7 @@ Still unclear: how this maps to LLMs in detail. In LLMs the reward usually comes
 ## Notes
 - Setup: Python 3.13 virtual environment, torch 2.14, gymnasium 1.4, Apple Silicon (MPS). `labs/week1/env.py` confirms the setup.
 - Smoke test: `python labs/week1/reinforce_cartpole.py --quick --seed N` for seeds 0-4, with and without `--no-baseline`. Re-running a seed gives exactly the same returns, so the results can be reproduced.
-- `labs/week1/analyze_week1.py` turns the runs into `result/week1/week1_results.xlsx`, a CSV, and a learning-curve plot.
+- `labs/week1/analyze_week1.py` turns the runs into `result/week1/xlsx_png/week1_results.xlsx`, a CSV, and a learning-curve plot.
 - Measured random policy: 23.7 average return (100 episodes). 8 of 10 REINFORCE runs beat it by episode 50.
 - Collapsed runs score about 9-10: the return of always pushing the cart the same way. A return *below* random is a useful sign that something degenerate happened.
 - Normalizing returns (subtract the mean, divide by the std) acts as the baseline here. It is simple, but with lr 1e-2 it also made 2 of 5 runs collapse.

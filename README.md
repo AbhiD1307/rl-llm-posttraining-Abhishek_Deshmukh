@@ -53,8 +53,12 @@ labs/
   week1/           env.py, reinforce_cartpole.py, analyze_week1.py
   week2/           reinforce_cartpole.py, ppo_cartpole.py, analyze_week2.py
 result/
-  week1/           raw runs (JSON), week1_results.xlsx, CSV, learning-curve plot
-  week2/           70 raw runs (JSON), week2_results.xlsx, 8 CSV files, 3 plots
+  week1/
+    json/          10 raw runs (one file per run)
+    xlsx_png/      week1_results.xlsx, CSV, learning-curve plot
+  week2/
+    json/          70 raw runs (one file per run)
+    xlsx_png/      week2_results.xlsx, 8 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Final Research Paper Proposal.pdf
@@ -65,4 +69,4 @@ ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week2/`, `result/week2/`, `report/week2/`, `_report_source/week2/`.
+Later weeks follow the same pattern: `labs/week3/`, `result/week3/json/` and `result/week3/xlsx_png/`, `report/week3/`, `_report_source/week3/`.

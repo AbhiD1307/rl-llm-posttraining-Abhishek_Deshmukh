@@ -17,7 +17,9 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1")
+WEEK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1")
+JSON_DIR = os.path.join(WEEK, "json")      # raw runs (input)
+RESULTS = os.path.join(WEEK, "xlsx_png")   # Excel, CSV and plots (output)
 THRESHOLD = 100  # "clearly learning": well above the random policy
 COLORS = {"baseline": "#2a78d6", "nobaseline": "#eb6834"}
 LABELS = {"baseline": "With baseline", "nobaseline": "No baseline"}
@@ -40,7 +42,7 @@ def random_policy_returns(n=100, seed=0):
 
 def load_runs():
     runs = []
-    for path in sorted(glob.glob(os.path.join(RESULTS, "01_reinforce_*_seed*.json"))):
+    for path in sorted(glob.glob(os.path.join(JSON_DIR, "01_reinforce_*_seed*.json"))):
         d = json.load(open(path))
         variant = "nobaseline" if d["args"]["no_baseline"] else "baseline"
         runs.append({"variant": variant, "seed": d["args"]["seed"],

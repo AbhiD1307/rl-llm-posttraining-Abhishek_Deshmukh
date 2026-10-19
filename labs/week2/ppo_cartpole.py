@@ -20,7 +20,7 @@ from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.evaluation import evaluate_policy
 from stable_baselines3.common.monitor import Monitor
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week2")
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week2", "json")
 
 
 class UpdateStats(BaseCallback):

@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1")
+RESULTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "result", "week1", "json")
 
 
 class Policy(nn.Module):

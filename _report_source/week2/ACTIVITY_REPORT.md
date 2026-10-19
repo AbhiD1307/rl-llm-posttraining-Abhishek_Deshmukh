@@ -32,9 +32,9 @@ Run the full REINFORCE lab and a PPO lab on CartPole, and test the two hypothese
 | PPO | clip 0.4 | **500.0** | 0.0 | 10/10 | 10/10 | 0/10 |
 | Random policy | 100 episodes | 23.7 | 12.3 | – | – | – |
 
-*Source:* `result/week2/week2_results.xlsx`, sheet **Summary** (also `result/week2/week2_summary.csv`). Per-run values: sheets **REINFORCE runs** and **PPO runs**.
+*Source:* `result/week2/xlsx_png/week2_results.xlsx`, sheet **Summary** (also `result/week2/xlsx_png/week2_summary.csv`). Per-run values: sheets **REINFORCE runs** and **PPO runs**.
 
-![REINFORCE learning curves](../../result/week2/week2_reinforce_curves.png)
+![REINFORCE learning curves](../../result/week2/xlsx_png/week2_reinforce_curves.png)
 
 ### 3.2 REINFORCE: the learning rate decides between "fast but unstable" and "slow but steady"
 
@@ -47,7 +47,7 @@ Average return over the last 50 episodes, per seed:
 | with baseline, lr 1e-3 | 400 | 323 | 432 | 408 | 313 | 295 | 274 | 411 | 377 | 374 |
 | no baseline, lr 1e-3 | 269 | 342 | 394 | 167 | 238 | 263 | 195 | 437 | 161 | 398 |
 
-*Source:* `result/week2/week2_results.xlsx`, sheet **REINFORCE runs**, column `avg_last_50` (each value is the mean of the last 50 entries in `result/week2/reinforce_<variant>_lr<lr>_seed<N>.json`).
+*Source:* `result/week2/xlsx_png/week2_results.xlsx`, sheet **REINFORCE runs**, column `avg_last_50` (each value is the mean of the last 50 entries in `result/week2/json/reinforce_<variant>_lr<lr>_seed<N>.json`).
 
 - **At lr 1e-2, outcomes split.** With the baseline, 4 runs solved the task and stayed there, while 4 runs collapsed to a return of about 9. Nothing in between was stable: 4 of the 10 runs that reached "solved" fell back later (for example, no baseline seed 3 reached 475 and ended at 25).
 - **At lr 1e-3, every run improved steadily and none collapsed,** but none reached 475 within 500 episodes. The policies are still exploring (entropy 0.55), so they are slower, not stuck.
@@ -55,15 +55,15 @@ Average return over the last 50 episodes, per seed:
 
 ### 3.3 The collapse, measured directly
 
-![Entropy vs return](../../result/week2/week2_entropy_vs_return.png)
+![Entropy vs return](../../result/week2/xlsx_png/week2_entropy_vs_return.png)
 
 All 4 collapsed runs (with baseline, lr 1e-2, seeds 2, 5, 8, 9) have entropy **0.000-0.003** and a return of **about 9.4**. That is the return of always pushing the cart the same way. In Week 1 I could only say the result was *consistent with* a collapse; the entropy log now shows it directly: the policy became deterministic on a bad action and, with no exploration left, never recovered. One run that looked collapsed in Week 1 (seed 1, entropy 0.06 at episode 50) did recover by episode 500 (return 106, entropy 0.31), so collapse is common at this learning rate but not always permanent.
 
-*Source:* `result/week2/week2_results.xlsx`, sheets **REINFORCE runs** (`entropy_last_50`, `collapsed`) and **REINFORCE entropy** (entropy for every episode of every run).
+*Source:* `result/week2/xlsx_png/week2_results.xlsx`, sheets **REINFORCE runs** (`entropy_last_50`, `collapsed`) and **REINFORCE entropy** (entropy for every episode of every run).
 
 ### 3.4 PPO: every run solved the task, and the clip range controls the step size
 
-![REINFORCE vs PPO](../../result/week2/week2_reinforce_vs_ppo.png)
+![REINFORCE vs PPO](../../result/week2/xlsx_png/week2_reinforce_vs_ppo.png)
 
 | PPO clip range | Median env steps to solve (range) | Mean clip fraction | Mean approx. KL per update | Max approx. KL |
 | --- | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ All 4 collapsed runs (with baseline, lr 1e-2, seeds 2, 5, 8, 9) have entropy **0
 | 0.2 | 31,688 (27,463 - 36,929) | 0.045 | 0.0050 | 0.0175 |
 | 0.4 | 32,000 (27,988 - 39,636) | 0.037 | 0.0188 | 0.0744 |
 
-*Source:* `result/week2/week2_results.xlsx`, sheets **PPO runs** and **PPO updates** (diagnostics after every update; also `result/week2/week2_ppo_updates.csv`).
+*Source:* `result/week2/xlsx_png/week2_results.xlsx`, sheets **PPO runs** and **PPO updates** (diagnostics after every update; also `result/week2/xlsx_png/week2_ppo_updates.csv`).
 
 - **All 30 PPO runs solved CartPole and stayed solved** (final evaluation 500.0 in every run), compared with 10 of 40 REINFORCE runs reaching solved and 6 of 40 ending solved (Fisher exact, **p < 0.001**).
 - **The clip range works as the theory says.** A wider clip range lets each update move the policy further: the mean KL per update grows about 11x from clip 0.1 to 0.4. A narrow range is clipped more often (7.5% of samples at 0.1 vs 3.7% at 0.4) and learns more slowly: clip 0.1 needed about 23% more steps (39k vs 32k; Kruskal-Wallis, **p = 0.001**). Clip 0.2 and 0.4 were about equally fast.
@@ -88,7 +88,7 @@ All 4 collapsed runs (with baseline, lr 1e-2, seeds 2, 5, 8, 9) have entropy **0
 | Solved, all REINFORCE vs all PPO (Fisher exact) | 10/40 vs 30/30 | **< 0.001** |
 | PPO env steps to solve, clip 0.1 / 0.2 / 0.4 (Kruskal-Wallis) | medians 39,067 / 31,688 / 32,000 | **0.001** |
 
-*Source:* `result/week2/week2_results.xlsx`, sheet **Tests** (also `result/week2/week2_tests.csv`).
+*Source:* `result/week2/xlsx_png/week2_results.xlsx`, sheet **Tests** (also `result/week2/xlsx_png/week2_tests.csv`).
 
 ## 4. Hypotheses: what held up
 - **H1 (learning rate causes the collapse): supported, but not statistically significant.** All 4 collapses happened at lr 1e-2 and none at 1e-3 (p = 0.087 with 10 seeds per group). The direction is clear and the mechanism (entropy reaching 0) is measured. More seeds would be needed for significance.
