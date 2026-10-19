@@ -10,12 +10,24 @@ reward hacking and how to mitigate it.
 **Scope note:** this repository uses only public datasets and small open
 models. It contains no iCare data and is separate from my CSS 601 thesis work.
 
-## Current status: Week 2 (Oct 19), policy gradients and PPO
+## Timeline
 
-| Week | Code | Results | Reports |
-| --- | --- | --- | --- |
-| 1 (Oct 12) | `labs/week1/` | `result/week1/` | `report/week1/` |
-| 2 (Oct 19) | `labs/week2/` | `result/week2/` | `report/week2/` |
+| Week | Date (Mon) | Topic | Deliverables | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Oct 12 | Kickoff: plan, environment setup, reading roadmap | Kickoff Report, updated proposal, repository link | ✅ Completed |
+| 2 | Oct 19 | RL foundations, policy gradients, PPO | Activity Report (REINFORCE + PPO labs), Learning Document, Final Research Paper Proposal | ✅ Completed |
+| 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ⏳ Awaiting |
+| 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ⏳ Awaiting |
+| 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ⏳ Awaiting |
+| 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
+| 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
+| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document | ⏳ Awaiting |
+| 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
+
+Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
+reports in `report/weekN/`.
+
+## Current status: Week 2 (Oct 19) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
