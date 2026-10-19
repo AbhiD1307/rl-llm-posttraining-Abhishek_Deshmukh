@@ -73,7 +73,8 @@ result/
     xlsx_png/      week2_results.xlsx, 8 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
-  week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf
+  week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
+                   Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
   week1/, week2/   Markdown sources of the reports
