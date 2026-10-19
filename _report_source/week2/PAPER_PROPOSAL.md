@@ -1,6 +1,10 @@
-# Final Research Paper Proposal
+<div class="title"><div class="kicker">Independent Study</div><h1>Final Research Paper Proposal (Oct 19)</h1></div>
 
-**Student:** Abhishek Deshmukh · **Mentor:** Prof. Dr. Dong Si · **Course:** CSS 600 Independent Study, Autumn 2026
+**Student:** Abhishek Deshmukh
+
+**Mentor:** Prof. Dr. Dong Si
+
+**Course:** CSS 600 Independent Study, Autumn 2026
 
 **Submitted:** Mon Oct 19, 2026 (Week 2)
 

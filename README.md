@@ -26,7 +26,7 @@ collapsed and the baseline helped (p = 0.037). PPO solved CartPole in all 30 run
 stayed solved (vs 6 of 40 REINFORCE runs, p < 0.001); a wider clip range allowed larger
 policy updates (about 11x higher KL per update from clip 0.1 to 0.4).
 Details: `report/week2/Independent Study_Week-2.pdf`. The Final Research Paper Proposal is
-`report/week2/Final Research Paper Proposal.pdf`.
+`report/week2/Independent Study Final Research Paper Proposal.pdf`.
 
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
@@ -61,7 +61,7 @@ result/
     xlsx_png/      week2_results.xlsx, 8 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
-  week2/           Independent Study_Week-2.pdf, Final Research Paper Proposal.pdf
+  week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
   week1/, week2/   Markdown sources of the reports

@@ -25,6 +25,9 @@ CSS = """
 body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt;
        line-height: 1.45; color: #0b0b0b; }
 h1 { font-size: 18pt; margin: 0 0 6pt; border-bottom: 2px solid #2a78d6; padding-bottom: 4pt; }
+.title { text-align: center; margin-bottom: 10pt; }
+.title .kicker { font-size: 16pt; color: #333; margin-bottom: 2pt; }
+.title h1 { border-bottom: none; }
 h2 { font-size: 13pt; margin: 16pt 0 6pt; color: #1c4f8f; }
 h3 { font-size: 11pt; margin: 12pt 0 4pt; }
 table { border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; width: 100%; }

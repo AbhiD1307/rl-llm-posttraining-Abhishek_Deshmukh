@@ -1,6 +1,10 @@
-# Activity Report – Week 2
+<div class="title"><div class="kicker">Independent Study</div><h1>Activity Report - Week 2 (Oct 19)</h1></div>
 
-**Student:** Abhishek Deshmukh · **Mentor:** Prof. Dr. Dong Si · **Due:** Mon Oct 19, 2026, 11:59 pm
+**Student:** Abhishek Deshmukh
+
+**Mentor:** Prof. Dr. Dong Si
+
+**Due:** Mon Oct 19, 2026, 11:59 pm
 
 **Topic:** RL foundations, policy gradients, and PPO
 
