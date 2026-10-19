@@ -1,0 +1,8 @@
+test,n,effect,statistic,p_value
+"Baseline vs no baseline, lr 0.01 (paired t over seeds, last-50 avg)",10,mean diff +25.8; baseline better in 5/10,0.238,0.8174
+"Baseline vs no baseline, lr 0.001 (paired t over seeds, last-50 avg)",10,mean diff +74.3; baseline better in 7/10,2.451,0.0367
+"Collapse rate, lr 1e-2 vs 1e-3, with baseline (Fisher exact)",20,4/10 vs 0/10 collapsed,,0.0867
+"Collapse rate, lr 1e-2 vs 1e-3, no baseline (Fisher exact)",20,0/10 vs 0/10 collapsed,,1.0
+"Collapse rate, all REINFORCE vs all PPO runs (Fisher exact)",70,4/40 vs 0/30 collapsed,,0.1296
+"Solved rate, all REINFORCE vs all PPO runs (Fisher exact)",70,10/40 vs 30/30 solved,,0.0
+PPO clip range 0.1 / 0.2 / 0.4: env steps to solve (Kruskal-Wallis),30,medians 39067 / 31688 / 32000,13.566,0.0011

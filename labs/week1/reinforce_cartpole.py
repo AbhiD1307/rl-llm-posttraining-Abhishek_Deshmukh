@@ -4,8 +4,8 @@ Learning goals: policy, return, discounting, the policy-gradient estimator,
 and why a baseline reduces variance.
 
 Usage:
-    python labs/week1/_reinforce_cartpole.py --episodes 500
-    python labs/week1/_reinforce_cartpole.py --episodes 500 --no-baseline
+    python labs/week1/reinforce_cartpole.py --episodes 500
+    python labs/week1/reinforce_cartpole.py --episodes 500 --no-baseline
 
 """
 

@@ -1,0 +1,9 @@
+method,variant,lr,runs,avg_last_50,std_last_50,solved,ended_solved,collapsed,median_steps_to_solve,entropy_last_50,clip_range,mean_clip_fraction,mean_approx_kl,eval_mean_20
+REINFORCE,No baseline,0.001,10.0,286.398,100.8132,0.0,0.0,0.0,,0.5529,,,,
+REINFORCE,No baseline,0.01,10.0,196.552,142.9562,5.0,2.0,0.0,35154.0,0.2977,,,,
+REINFORCE,With baseline,0.001,10.0,360.73,55.1178,0.0,0.0,0.0,,0.5538,,,,
+REINFORCE,With baseline,0.01,10.0,222.31,237.3963,5.0,4.0,4.0,28072.0,0.2193,,,,
+PPO,,,10.0,500.0,0.0,10.0,10.0,0.0,39067.0,,0.1,0.0747,0.0017,500.0
+PPO,,,10.0,500.0,0.0,10.0,10.0,0.0,31688.0,,0.2,0.0453,0.005,500.0
+PPO,,,10.0,500.0,0.0,10.0,10.0,0.0,31999.5,,0.4,0.0369,0.0188,500.0
+Random policy (100 eps),,,,23.68,12.2614,,,,,,,,,

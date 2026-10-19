@@ -20,8 +20,8 @@ Clear: the REINFORCE update and why a baseline helps in theory. Surprising: in p
 Still unclear: how this maps to LLMs in detail. In LLMs the reward usually comes once at the end of a whole response, so it is unclear how credit is spread over the tokens, and how PPO's critic or GRPO's group baseline handles this. I will cover this in Weeks 2 and 5.
 
 ## Notes
-- Setup: Python 3.13 virtual environment, torch 2.14, gymnasium 1.4, Apple Silicon (MPS). `labs/week1/00_check_env.py` confirms the setup.
-- Smoke test: `python labs/week1/01_reinforce_cartpole.py --quick --seed N` for seeds 0-4, with and without `--no-baseline`. Re-running a seed gives exactly the same returns, so the results can be reproduced.
+- Setup: Python 3.13 virtual environment, torch 2.14, gymnasium 1.4, Apple Silicon (MPS). `labs/week1/env.py` confirms the setup.
+- Smoke test: `python labs/week1/reinforce_cartpole.py --quick --seed N` for seeds 0-4, with and without `--no-baseline`. Re-running a seed gives exactly the same returns, so the results can be reproduced.
 - `labs/week1/analyze_week1.py` turns the runs into `result/week1/week1_results.xlsx`, a CSV, and a learning-curve plot.
 - Measured random policy: 23.7 average return (100 episodes). 8 of 10 REINFORCE runs beat it by episode 50.
 - Collapsed runs score about 9-10: the return of always pushing the cart the same way. A return *below* random is a useful sign that something degenerate happened.

@@ -11,8 +11,8 @@ Set up the project, the development environment and the repository, and plan the
 - Created the GitHub repository (`AbhiD1307/rl-llm-posttraining`) organized by week: code in `labs/week1/`, reports in `report/week1/` (PDF), results in `result/week1/`.
 - Wrote the README with a scope note (public data only, no iCare data).
 - Set up a Python virtual environment and `requirements.txt` (torch, gymnasium, numpy, matplotlib, pandas, scipy, openpyxl).
-- Added `labs/week1/00_check_env.py` to verify the setup. Result: **Environment READY**. Python 3.13, torch 2.14, gymnasium 1.4, Apple Silicon (MPS available).
-- Wrote `labs/week1/01_reinforce_cartpole.py` (REINFORCE with an optional baseline) and ran a `--quick` smoke test (50 episodes) for 5 seeds (0-4), with and without the baseline: 10 runs in total.
+- Added `labs/week1/env.py` to verify the setup. Result: **Environment READY**. Python 3.13, torch 2.14, gymnasium 1.4, Apple Silicon (MPS available).
+- Wrote `labs/week1/reinforce_cartpole.py` (REINFORCE with an optional baseline) and ran a `--quick` smoke test (50 episodes) for 5 seeds (0-4), with and without the baseline: 10 runs in total.
 - Wrote `labs/week1/analyze_week1.py`: measures a random-policy reference (100 episodes), summarizes each run, runs a paired t-test over seeds, and exports an Excel workbook, a CSV and a learning-curve plot.
 - Updated the project proposal (sent with this report).
 
@@ -75,8 +75,8 @@ Episode returns, Random policy), `result/week1/week1_episode_returns.csv`,
 **Reproduce:**
 ```bash
 for s in 0 1 2 3 4; do
-  python labs/week1/01_reinforce_cartpole.py --quick --seed $s
-  python labs/week1/01_reinforce_cartpole.py --quick --no-baseline --seed $s
+  python labs/week1/reinforce_cartpole.py --quick --seed $s
+  python labs/week1/reinforce_cartpole.py --quick --no-baseline --seed $s
 done
 python labs/week1/analyze_week1.py
 ```
@@ -106,7 +106,7 @@ Paper milestones: proposal (Oct 19), annotated bibliography of at least 10 sourc
 - Amodei et al. (2016), *Concrete Problems in AI Safety*
 
 ## 5. Issues
-- The virtual environment was empty at first, so `00_check_env.py` reported missing packages. Running `pip install -r requirements.txt` fixed this.
+- The virtual environment was empty at first, so `env.py` reported missing packages. Running `pip install -r requirements.txt` fixed this.
 - The labs in Weeks 3-7 (reward model, DPO, GRPO) will need a GPU. I plan to use free Google Colab (T4) and keep the models small (~0.5B parameters).
 
 ## 6. Next steps (Week 2)

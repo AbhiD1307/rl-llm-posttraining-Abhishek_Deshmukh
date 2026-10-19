@@ -10,29 +10,36 @@ reward hacking and how to mitigate it.
 **Scope note:** this repository uses only public datasets and small open
 models. It contains no iCare data and is separate from my CSS 601 thesis work.
 
-## Current status: Week 1 (Oct 12), kickoff
+## Current status: Week 2 (Oct 19), policy gradients and PPO
 
-- `labs/week1/00_check_env.py`: verifies the environment setup
-- `labs/week1/01_reinforce_cartpole.py`: REINFORCE with/without a baseline, smoke-tested over 5 seeds (full lab in Week 2)
-- `labs/week1/analyze_week1.py`: analysis of those runs → `result/week1/week1_results.xlsx`, CSV, and a learning-curve plot
-- `report/week1/`: Kickoff Report + Learning Document (one PDF) and the timeline plan PDF
+| Week | Code | Results | Reports |
+| --- | --- | --- | --- |
+| 1 (Oct 12) | `labs/week1/` | `result/week1/` | `report/week1/` |
+| 2 (Oct 19) | `labs/week2/` | `result/week2/` | `report/week2/` |
 
-**Week 1 result:** 8 of 10 runs beat a random policy (23.7) within 50 episodes. Over
-5 seeds the baseline was not significantly better (p = 0.71), and 2 baseline runs
-collapsed. Details in `report/week1/Week1_Kickoff_Report_and_Learning_Document.pdf`.
+**Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
+the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
+
+**Week 2 result (70 runs):** at learning rate 1e-2, REINFORCE outcomes split: 4 of 10
+baseline runs collapsed to a deterministic bad policy (entropy 0, return 9). At 1e-3 no run
+collapsed and the baseline helped (p = 0.037). PPO solved CartPole in all 30 runs and
+stayed solved (vs 6 of 40 REINFORCE runs, p < 0.001); a wider clip range allowed larger
+policy updates (about 11x higher KL per update from clip 0.1 to 0.4).
+Details: `report/week2/Independent Study_Week-2.pdf`. The Final Research Paper Proposal is
+`report/week2/Final Research Paper Proposal.pdf`.
 
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
-Work is sent to Dr. Si every Monday by 11:59 pm. Later weeks' code is added as each week is done.
+Work is sent to Dr. Si every Monday by 11:59 pm.
 
 ## Setup
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python labs/week1/00_check_env.py
+python labs/week1/env.py
 for s in 0 1 2 3 4; do
-  python labs/week1/01_reinforce_cartpole.py --quick --seed $s
-  python labs/week1/01_reinforce_cartpole.py --quick --no-baseline --seed $s
+  python labs/week1/reinforce_cartpole.py --quick --seed $s
+  python labs/week1/reinforce_cartpole.py --quick --no-baseline --seed $s
 done
 python labs/week1/analyze_week1.py
 ```
@@ -43,14 +50,17 @@ Each top-level folder has one subfolder per week.
 
 ```
 labs/
-  week1/           00_check_env.py, 01_reinforce_cartpole.py, analyze_week1.py
+  week1/           env.py, reinforce_cartpole.py, analyze_week1.py
+  week2/           reinforce_cartpole.py, ppo_cartpole.py, analyze_week2.py
 result/
   week1/           raw runs (JSON), week1_results.xlsx, CSV, learning-curve plot
+  week2/           70 raw runs (JSON), week2_results.xlsx, 8 CSV files, 3 plots
 report/
-  week1/           Week1_Kickoff_Report_and_Learning_Document.pdf, Timeline_Plan_Weeks2-9.pdf
+  week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
+  week2/           Independent Study_Week-2.pdf, Final Research Paper Proposal.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/           ACTIVITY_REPORT.md, LEARNING_DOC.md
+  week1/, week2/   Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```

@@ -64,7 +64,7 @@ def summarize_run(r):
 def main():
     runs = load_runs()
     if not runs:
-        print("No results found. Run labs/week1/01_reinforce_cartpole.py first.")
+        print("No results found. Run labs/week1/reinforce_cartpole.py first.")
         return
 
     rand = random_policy_returns()
