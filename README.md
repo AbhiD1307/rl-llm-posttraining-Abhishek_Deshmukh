@@ -16,7 +16,7 @@ models. It contains no iCare data and is separate from my CSS 601 thesis work.
 | --- | --- | --- | --- | --- |
 | 1 | Oct 12 | Kickoff: plan, environment setup, reading roadmap | Kickoff Report, updated proposal, repository link | ✅ Completed |
 | 2 | Oct 19 | RL foundations, policy gradients, PPO | Activity Report (REINFORCE + PPO labs), Learning Document, Final Research Paper Proposal | ✅ Completed |
-| 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ⏳ Awaiting |
+| 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ✅ Completed |
 | 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ⏳ Awaiting |
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ⏳ Awaiting |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
@@ -27,7 +27,7 @@ models. It contains no iCare data and is separate from my CSS 601 thesis work.
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 2 (Oct 19) completed
+## Current status: Week 3 (Oct 26) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -39,6 +39,14 @@ stayed solved (vs 6 of 40 REINFORCE runs, p < 0.001); a wider clip range allowed
 policy updates (about 11x higher KL per update from clip 0.1 to 0.4).
 Details: `report/week2/Independent Study_Week-2.pdf`. The Final Research Paper Proposal is
 `report/week2/Independent Study Final Research Paper Proposal.pdf`.
+
+**Week 3 result (6 reward models):** in UltraFeedback the longer answer is preferred 55-57% of the
+time. A Bradley-Terry reward model (SmolLM2-135M + LoRA) beat the length-only baseline (0.605 vs
+0.539, p < 0.02 in every run) but relied on length: 70% accurate when the preferred answer was
+longer, 49% when it was shorter. Length-balanced training data shrank the gap on average
+(+0.21 to +0.08) but not reliably over 3 seeds (p = 0.42). Appending a content-free filler
+sentence raised the reward for about 1 answer in 5.
+Details: `report/week3/Independent Study_Week-3.pdf`.
 
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
@@ -64,6 +72,7 @@ Each top-level folder has one subfolder per week.
 labs/
   week1/           env.py, reinforce_cartpole.py, analyze_week1.py
   week2/           reinforce_cartpole.py, ppo_cartpole.py, analyze_week2.py
+  week3/           length_bias_data.py, reward_model.py, analyze_week3.py
 result/
   week1/
     json/          10 raw runs (one file per run)
@@ -71,15 +80,19 @@ result/
   week2/
     json/          70 raw runs (one file per run)
     xlsx_png/      week2_results.xlsx, 8 CSV files, 3 plots
+  week3/
+    json/          data length-bias counts + 6 reward-model runs
+    xlsx_png/      week3_results.xlsx, 6 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
                    Independent Study Timelines.pdf
+  week3/           Independent Study_Week-3.pdf, Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/, week2/   Markdown sources of the reports
+  week1/-week3/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week3/`, `result/week3/json/` and `result/week3/xlsx_png/`, `report/week3/`, `_report_source/week3/`.
+Later weeks follow the same pattern: `labs/week4/`, `result/week4/json/` and `result/week4/xlsx_png/`, `report/week4/`, `_report_source/week4/`.

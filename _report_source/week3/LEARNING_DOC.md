@@ -1,0 +1,23 @@
+# Learning Document – Week 3
+
+**Topic:** RLHF: reward models and preference learning
+
+## Key concepts
+- **The RLHF pipeline** (Ouyang et al., 2022): (1) supervised fine-tuning on demonstrations; (2) collect *comparisons*: for one prompt, a labeler says which of two answers is better; (3) train a **reward model** on those comparisons; (4) optimize the language model against the reward model with PPO plus a KL penalty to the SFT model. This week covers step 3.
+- **Why comparisons, not scores:** people are more consistent at saying "A is better than B" than at giving an absolute score, so the reward model learns from pairs.
+- **Bradley-Terry model:** assume the probability that answer $y_c$ is preferred over $y_r$ is $P(y_c \succ y_r) = \sigma\big(r(x, y_c) - r(x, y_r)\big)$, where $\sigma$ is the logistic function. Training maximizes this probability on the labeled pairs, i.e. minimizes $-\log \sigma\big(r(x, y_c) - r(x, y_r)\big)$. Only *differences* in reward matter, so the reward's absolute level is arbitrary.
+- **Reward model architecture:** a language model with its next-token head replaced by a single scalar output read at the last token. Here: SmolLM2-135M-Instruct with LoRA adapters (small low-rank updates to the attention weights) plus a trainable scalar head. A 0.5B model did not fit in this laptop's 16 GB of memory at 512 tokens per sequence.
+- **Preference accuracy:** share of held-out pairs where $r(x, y_c) > r(x, y_r)$. A coin flip gives 0.5; inter-annotator agreement on such data is typically far below 1.0, so a reward model's ceiling is limited by label noise.
+- **Spurious features and shortcuts:** a reward model learns whatever predicts the labels, including features that are correlated with quality in the data but are not quality, such as length, politeness phrases or formatting. A shortcut is harmless for ranking existing answers but dangerous for RL, because the policy will produce *more* of the feature.
+- **Over-optimization** (Gao et al., 2023): as the policy is optimized harder against a learned reward model, the proxy reward keeps rising while the true quality first rises and then falls. This is Goodhart's law with a measurable curve.
+
+## Readings
+- Ouyang et al. (2022), *Training language models to follow instructions with human feedback*: defines the three-step RLHF recipe; the reward model is trained on rankings of several outputs per prompt, turned into pairwise comparisons.
+- Singhal et al. (2023), *A Long Way to Go: Investigating Length Correlations in RLHF* (case study in the Activity Report): length is a large part of what reward models reward, and RLHF output gets longer.
+- Gao, Schulman & Hilton (2023), *Scaling Laws for Reward Model Overoptimization*: the gap between proxy and gold reward grows with optimization pressure, and larger reward models over-optimize more slowly.
+
+## How this connects to the project
+The reward model is where the "reward-model error" root cause in my taxonomy lives. If the reward model has a shortcut, the RL step in Weeks 5-7 can exploit it even when the reward function code is correct. This week measures whether a small reward model trained on real preference data picks up a length shortcut, and whether a simple change to the training data reduces it.
+
+## Reflection
+I expected this week to show a clear length bias: a reward model that simply prefers longer answers. The result was subtler. The data only favors the longer answer 54-57% of the time, yet the standard reward model was right 70% of the time when the preferred answer was longer and only at coin-flip level when it was shorter, so even a weak bias in the labels became a strong habit in the model. What surprised me was that the reward does not go up with length in general; the model compares the two answers to the same prompt, and the longer one tends to win. I also assumed balancing the training data would fix the problem, and it did not reliably: on average the gap shrank, but one balanced seed was as biased as the worst standard one. That repeated the Week 1 and Week 2 lesson that three seeds can easily hide or invent an effect. The padding probe changed how I think about reward hacking: on average the filler lowered the reward, which looks safe, but it raised the reward for about one answer in five, and a policy only needs those cases to learn the trick. Practically, I learned to fit the experiment to the hardware: a 0.5B model did not fit in 16 GB, so I had to choose between a bigger model with one seed and a smaller model with three, and I chose seeds. The open question for me is whether a policy trained against a reward model like this actually becomes longer, which is what Weeks 4 and 6 will measure.

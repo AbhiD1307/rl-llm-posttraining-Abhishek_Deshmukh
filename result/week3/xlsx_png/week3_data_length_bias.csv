@@ -1,0 +1,13 @@
+split,subset,pairs,chosen_longer,chosen_shorter,ties,longer_wins_accuracy,median_len_chosen,median_len_rejected
+train,all,62135,34184,26941,1010,0.5502,238.0,189.0
+train,fits_512,32328,16877,14645,806,0.5221,107.0,102.0
+train,fits_512_margin_0-1,15604,7727,7391,486,0.4952,120.0,126.0
+train,fits_512_margin_1-2,6677,3685,2857,135,0.5519,118.0,107.0
+train,fits_512_margin_2-3,3127,1694,1390,43,0.5417,110.0,96.0
+train,fits_512_margin_3-99,6920,3771,3007,142,0.5449,74.0,57.0
+test,all,1000,568,421,11,0.568,255.5,185.0
+test,fits_512,527,284,233,10,0.5389,116.0,101.0
+test,fits_512_margin_0-1,240,121,114,5,0.5042,132.5,133.5
+test,fits_512_margin_1-2,111,62,46,3,0.5586,106.0,84.0
+test,fits_512_margin_2-3,54,32,22,0,0.5926,129.5,118.0
+test,fits_512_margin_3-99,122,69,51,2,0.5656,71.5,60.5

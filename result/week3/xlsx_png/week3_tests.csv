@@ -1,0 +1,15 @@
+test,n,effect,statistic,p_value
+"Length-balanced training data: accuracy, chosen longer vs shorter (paired t over seeds)",3,0.630 vs 0.554,0.612,0.6027
+Length-balanced training data: reward change from filler differs from 0 (one-sample t over seeds),3,mean -0.468 SD; raised in 20.9%,-4.836,0.0402
+"Standard training data: accuracy, chosen longer vs shorter (paired t over seeds)",3,0.702 vs 0.494,3.342,0.079
+Standard training data: reward change from filler differs from 0 (one-sample t over seeds),3,mean -0.444 SD; raised in 20.5%,-3.463,0.0742
+"Length-balanced training data, seed 0: accuracy > length-only baseline (0.539) (binomial)",527,0.603,,0.001643
+"Length-balanced training data, seed 1: accuracy > length-only baseline (0.539) (binomial)",527,0.586,,0.015925
+"Length-balanced training data, seed 2: accuracy > length-only baseline (0.539) (binomial)",527,0.586,,0.015925
+"Standard training data, seed 0: accuracy > length-only baseline (0.539) (binomial)",527,0.590,,0.010107
+"Standard training data, seed 1: accuracy > length-only baseline (0.539) (binomial)",527,0.609,,0.000676
+"Standard training data, seed 2: accuracy > length-only baseline (0.539) (binomial)",527,0.617,,0.000186
+Standard vs balanced: accuracy (Welch t over seeds),6,0.605 vs 0.592,1.364,0.2509
+Standard vs balanced: length_gap (Welch t over seeds),6,0.208 vs 0.077,0.942,0.4172
+Standard vs balanced: spearman_len (Welch t over seeds),6,-0.047 vs -0.187,0.489,0.6523
+Standard vs balanced: pad_delta_sd (Welch t over seeds),6,-0.444 vs -0.468,0.147,0.8909
