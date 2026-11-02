@@ -17,7 +17,7 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 | 1 | Oct 12 | Kickoff: plan, environment setup, reading roadmap | Kickoff Report, updated proposal, repository link | ✅ Completed |
 | 2 | Oct 19 | RL foundations, policy gradients, PPO | Activity Report (REINFORCE + PPO labs), Learning Document, Final Research Paper Proposal | ✅ Completed |
 | 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ✅ Completed |
-| 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ⏳ Awaiting |
+| 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ✅ Completed |
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ⏳ Awaiting |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
@@ -27,7 +27,7 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 3 (Oct 26) completed
+## Current status: Week 4 (Nov 2) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -47,6 +47,13 @@ longer, 49% when it was shorter. Length-balanced training data shrank the gap on
 (+0.21 to +0.08) but not reliably over 3 seeds (p = 0.42). Appending a content-free filler
 sentence raised the reward for about 1 answer in 5.
 Details: `report/week3/Independent Study_Week-3.pdf`.
+
+**Week 4 result (DPO, 9 runs + reference model):** beta controls drift: KL from the reference fell
+about 10x from beta 0.05 to 0.5 (p = 0.0001). At beta 0.05 and 0.1 answers were on average 22-29 tokens longer
+than the reference model's in every seed (length vs beta p = 0.004); at beta 0.5 there was no change.
+DPO's implicit reward showed a much smaller length shortcut than the Week 3 reward model (gap
+-0.02 to +0.08 vs +0.21), so the length drift came from moving away from the reference, not from ranking.
+Details: `report/week4/Independent Study_Week-4.pdf`.
 
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
@@ -73,6 +80,7 @@ labs/
   week1/           env.py, reinforce_cartpole.py, analyze_week1.py
   week2/           reinforce_cartpole.py, ppo_cartpole.py, analyze_week2.py
   week3/           length_bias_data.py, reward_model.py, analyze_week3.py
+  week4/           dpo.py, analyze_week4.py
 result/
   week1/
     json/          10 raw runs (one file per run)
@@ -83,16 +91,20 @@ result/
   week3/
     json/          data length-bias counts + 6 reward-model runs
     xlsx_png/      week3_results.xlsx, 6 CSV files, 3 plots
+  week4/
+    json/          reference model + 9 DPO runs
+    xlsx_png/      week4_results.xlsx, 6 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
                    Independent Study Timelines.pdf
   week3/           Independent Study_Week-3.pdf, Independent Study Timelines.pdf
+  week4/           Independent Study_Week-4.pdf, Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/-week3/    Markdown sources of the reports
+  week1/-week4/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week4/`, `result/week4/json/` and `result/week4/xlsx_png/`, `report/week4/`, `_report_source/week4/`.
+Later weeks follow the same pattern: `labs/week5/`, `result/week5/json/` and `result/week5/xlsx_png/`, `report/week5/`, `_report_source/week5/`.

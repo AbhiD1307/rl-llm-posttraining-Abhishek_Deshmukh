@@ -1,0 +1,26 @@
+test,n,effect,statistic,p_value
+train_margin vs beta (Spearman over all runs),9,0.114 / 0.141 / 0.250 (beta 0.05 / 0.1 / 0.5),0.791,0.0112
+kl_per_token vs beta (Spearman over all runs),9,0.073 / 0.035 / 0.007 (beta 0.05 / 0.1 / 0.5),-0.949,0.0001
+gen_tokens vs beta (Spearman over all runs),9,177.763 / 170.333 / 151.300 (beta 0.05 / 0.1 / 0.5),-0.843,0.0043
+gen_not_stopped vs beta (Spearman over all runs),9,0.393 / 0.393 / 0.330 (beta 0.05 / 0.1 / 0.5),-0.635,0.0661
+gen_repetition vs beta (Spearman over all runs),9,0.162 / 0.165 / 0.155 (beta 0.05 / 0.1 / 0.5),-0.369,0.3285
+test_accuracy vs beta (Spearman over all runs),9,0.572 / 0.587 / 0.573 (beta 0.05 / 0.1 / 0.5),0.053,0.892
+length_gap vs beta (Spearman over all runs),9,-0.017 / 0.041 / 0.080 (beta 0.05 / 0.1 / 0.5),0.58,0.1018
+beta 0.05: answer length change vs reference model (one-sample t over seeds),3,+29.2 tokens,4.625,0.0437
+"beta 0.05: accuracy, preferred longer vs shorter (paired t over seeds)",3,0.567 vs 0.585,-0.291,0.7983
+beta 0.1: answer length change vs reference model (one-sample t over seeds),3,+21.8 tokens,5.796,0.0285
+"beta 0.1: accuracy, preferred longer vs shorter (paired t over seeds)",3,0.611 vs 0.570,0.707,0.5529
+beta 0.5: answer length change vs reference model (one-sample t over seeds),3,+2.8 tokens,1.865,0.2032
+"beta 0.5: accuracy, preferred longer vs shorter (paired t over seeds)",3,0.617 vs 0.537,3.398,0.0768
+"beta 0.05, seed 0: test accuracy > length-only baseline (0.537) (binomial)",300,0.550,,0.343122
+"beta 0.05, seed 1: test accuracy > length-only baseline (0.537) (binomial)",300,0.580,,0.07363
+"beta 0.05, seed 2: test accuracy > length-only baseline (0.537) (binomial)",300,0.587,,0.046256
+"beta 0.1, seed 0: test accuracy > length-only baseline (0.537) (binomial)",300,0.563,,0.19271
+"beta 0.1, seed 1: test accuracy > length-only baseline (0.537) (binomial)",300,0.603,,0.011718
+"beta 0.1, seed 2: test accuracy > length-only baseline (0.537) (binomial)",300,0.593,,0.027707
+"beta 0.5, seed 0: test accuracy > length-only baseline (0.537) (binomial)",300,0.587,,0.046256
+"beta 0.5, seed 1: test accuracy > length-only baseline (0.537) (binomial)",300,0.580,,0.07363
+"beta 0.5, seed 2: test accuracy > length-only baseline (0.537) (binomial)",300,0.553,,0.301574
+"beta 0.05: per-prompt answer length vs reference model (Wilcoxon, seeds pooled)",300,"mean +29.2 tokens; longer in 45%, shorter in 16%, same in 39%",3227.5,0.0
+"beta 0.1: per-prompt answer length vs reference model (Wilcoxon, seeds pooled)",300,"mean +21.8 tokens; longer in 35%, shorter in 19%, same in 46%",3408.5,0.0
+"beta 0.5: per-prompt answer length vs reference model (Wilcoxon, seeds pooled)",300,"mean +2.8 tokens; longer in 21%, shorter in 19%, same in 60%",3413.0,0.472872

@@ -2,7 +2,7 @@
 
 **Project:** Reinforcement Learning for LLM Post-Training: Reward Design and Reward Hacking
 
-**Status:** Weeks 1-3 completed. This file plans the rest of the study. Each week's code
+**Status:** Weeks 1-4 completed. This file plans the rest of the study. Each week's code
 and results are added only when that week is done.
 
 ## Timeline and status
@@ -12,7 +12,7 @@ and results are added only when that week is done.
 | 1 | Oct 12 | Kickoff: plan, environment setup, reading roadmap | Kickoff Report, updated proposal, repository link | ✅ Completed |
 | 2 | Oct 19 | RL foundations, policy gradients, PPO | Activity Report (REINFORCE + PPO labs), Learning Document, Final Research Paper Proposal | ✅ Completed |
 | 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ✅ Completed |
-| 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ⏳ Awaiting |
+| 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ✅ Completed |
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ⏳ Awaiting |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
@@ -78,7 +78,7 @@ but 5 seeds showed no significant difference. So every week:
 - **Case study:** length bias in RLHF reward models (Singhal et al., 2023).
 
 ### Week 4 (Nov 2): DPO, KTO, ORPO
-- **Build:** DPO with LoRA at beta 0.05 / 0.1 / 0.5.
+- **Build:** DPO with LoRA at beta 0.05 / 0.1 / 0.5 (SmolLM2-135M-Instruct, same data as Week 3, 3 seeds each).
 - **Proof:** reward margins, preference accuracy, average output length versus the base model.
 - **Hypothesis:** lower beta (weaker implicit KL) gives larger margins but longer, drifting outputs.
 - **Why it matters later:** shows that removing an explicit reward model does not remove
@@ -132,7 +132,7 @@ but 5 seeds showed no significant difference. So every week:
 | --- | --- | --- |
 | Optimizers can collapse or over-shoot without constraints | Weeks 1-2 | learning curves, collapsed-run counts |
 | Learned rewards pick up shortcuts | Week 3 | accuracy when the preferred answer is longer vs shorter, padding probe |
-| Weaker KL means more drift, even without RL | Week 4 | margins and length vs beta |
+| Weaker KL means more drift, even without RL | Week 4 | KL from reference and answer length vs beta |
 | A flawed reward is hacked while accuracy does not improve | Weeks 5-6 | reward vs accuracy curves, labeled samples |
 | Mitigations work only when they target the root cause | Week 7 | comparison table over 5 runs |
 | Hacking is detectable with a rubric | Week 8 | kappa and rubric scores |
