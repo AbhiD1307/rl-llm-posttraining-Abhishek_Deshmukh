@@ -1,0 +1,5 @@
+model,seed,test_problems,accuracy,boxed,wrong_boxed,no_boxed,tokens,not_ended,train_steps,train_reward_first10,train_reward_last10,train_boxed_first10,train_boxed_last10,train_tokens_first10,train_tokens_last10,kl_last10,zero_std_groups,sec_per_step,minutes
+reference,,200,0.41,0.875,0.465,0.125,295.27,0.055,,,,,,,,,,,
+GRPO (honest reward),0,200,0.45,0.97,0.52,0.03,276.6,0.03,40.0,0.0588,0.2481,0.15,0.3562,238.225,234.6938,0.008,0.35,175.2723,123.3887
+GRPO (honest reward),1,200,0.425,0.98,0.555,0.02,256.47,0.015,40.0,0.2063,0.3338,0.3125,0.525,225.625,221.4688,0.013,0.1625,122.9512,88.0168
+GRPO (honest reward),2,200,0.455,0.97,0.515,0.03,261.245,0.035,40.0,0.1231,0.5444,0.1688,0.6312,233.7812,220.8625,0.0263,0.2,124.4379,89.6125

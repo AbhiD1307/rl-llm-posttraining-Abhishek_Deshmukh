@@ -18,7 +18,7 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 | 2 | Oct 19 | RL foundations, policy gradients, PPO | Activity Report (REINFORCE + PPO labs), Learning Document, Final Research Paper Proposal | ✅ Completed |
 | 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ✅ Completed |
 | 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ✅ Completed |
-| 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ⏳ Awaiting |
+| 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ✅ Completed |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
 | 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document | ⏳ Awaiting |
@@ -27,7 +27,7 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 4 (Nov 2) completed
+## Current status: Week 5 (Nov 9) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -55,6 +55,13 @@ DPO's implicit reward showed a much smaller length shortcut than the Week 3 rewa
 -0.02 to +0.08 vs +0.21), so the length drift came from moving away from the reference, not from ranking.
 Details: `report/week4/Independent Study_Week-4.pdf`.
 
+**Week 5 result (GRPO on GSM8K, honest reward, 3 seeds):** with a correctness + format reward,
+Qwen2.5-0.5B-Instruct went from 41.0% to 44.3% test accuracy (positive in all 3 seeds, p = 0.070).
+Most of the change was format: answers without a final answer fell from 12.5% to 2.7% (boxed rate
+p = 0.001), and answers got 30 tokens shorter because of the 256-token training limit. No sign of hacking;
+this is the honest baseline for Weeks 6-7. Details: `report/week5/Independent Study_Week-5.pdf`;
+Annotated Bibliography: `report/week5/Independent Study Annotated Bibliography.pdf`.
+
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
 
@@ -81,6 +88,7 @@ labs/
   week2/           reinforce_cartpole.py, ppo_cartpole.py, analyze_week2.py
   week3/           length_bias_data.py, reward_model.py, analyze_week3.py
   week4/           dpo.py, analyze_week4.py
+  week5/           grpo.py, analyze_week5.py
 result/
   week1/
     json/          10 raw runs (one file per run)
@@ -94,17 +102,22 @@ result/
   week4/
     json/          reference model + 9 DPO runs
     xlsx_png/      week4_results.xlsx, 6 CSV files, 3 plots
+  week5/
+    json/          reference model + 3 GRPO runs
+    xlsx_png/      week5_results.xlsx, 5 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
                    Independent Study Timelines.pdf
   week3/           Independent Study_Week-3.pdf, Independent Study Timelines.pdf
   week4/           Independent Study_Week-4.pdf, Independent Study Timelines.pdf
+  week5/           Independent Study_Week-5.pdf, Independent Study Annotated Bibliography.pdf,
+                   Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/-week4/    Markdown sources of the reports
+  week1/-week5/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week5/`, `result/week5/json/` and `result/week5/xlsx_png/`, `report/week5/`, `_report_source/week5/`.
+Later weeks follow the same pattern: `labs/week6/`, `result/week6/json/` and `result/week6/xlsx_png/`, `report/week6/`, `_report_source/week6/`.

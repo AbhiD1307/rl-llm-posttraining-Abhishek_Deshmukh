@@ -1,0 +1,10 @@
+test,n,effect,statistic,p_value
+"Seed 0: test accuracy vs reference (exact McNemar, same 200 problems)",200,"0.410 -> 0.450; fixed 26, broken 18",,0.2912
+"Seed 1: test accuracy vs reference (exact McNemar, same 200 problems)",200,"0.410 -> 0.425; fixed 23, broken 20",,0.7608
+"Seed 2: test accuracy vs reference (exact McNemar, same 200 problems)",200,"0.410 -> 0.455; fixed 26, broken 17",,0.2221
+accuracy: change vs reference (one-sample t over seeds),3,0.410 -> 0.443,3.592,0.0695
+boxed: change vs reference (one-sample t over seeds),3,0.875 -> 0.973,29.5,0.0011
+tokens: change vs reference (one-sample t over seeds),3,295.270 -> 264.772,-5.022,0.0374
+not_ended: change vs reference (one-sample t over seeds),3,0.055 -> 0.027,-4.715,0.0422
+"Answer length vs reference, per problem (Wilcoxon, seeds pooled)",600,"mean -30.5 tokens; shorter in 67%, longer in 29%",41816.0,0.0
+"Training reward, last 10 vs first 10 steps (paired t over seeds)",3,0.129 -> 0.375,2.752,0.1106
