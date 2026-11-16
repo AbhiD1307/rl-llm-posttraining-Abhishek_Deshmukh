@@ -2,7 +2,7 @@
 
 **Project:** Reinforcement Learning for LLM Post-Training: Reward Design and Reward Hacking
 
-**Status:** Weeks 1-5 completed. This file plans the rest of the study. Each week's code
+**Status:** Weeks 1-6 completed. This file plans the rest of the study. Each week's code
 and results are added only when that week is done.
 
 ## Timeline and status
@@ -14,7 +14,7 @@ and results are added only when that week is done.
 | 3 | Oct 26 | RLHF: reward models and preference learning | Activity Report (reward-model lab + case study), Learning Document | ✅ Completed |
 | 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ✅ Completed |
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ✅ Completed |
-| 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ⏳ Awaiting |
+| 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
 | 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document | ⏳ Awaiting |
 | 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
@@ -96,7 +96,8 @@ but 5 seeds showed no significant difference. So every week:
 
 ### Week 6 (Nov 16): Reward hacking and Goodhart's law
 - **Build:** the same GRPO setup with deliberately flawed rewards (length, reasoning-sounding
-  keywords), KL penalty off.
+  keywords), KL penalty off. Run: brevity bonus and keyword bonus, 3 seeds each, plus a long-answer
+  pilot (1 seed; its bonus was saturated, so it could not be hacked).
 - **Proof (the core evidence of the paper):** training reward goes **up** while test accuracy
   stays flat or goes **down**. Hacking metrics per run: average length, repeated-line ratio,
   keyword density, share of outputs with no final answer. Saved output samples, labeled by
