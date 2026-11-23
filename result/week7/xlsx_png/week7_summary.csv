@@ -1,0 +1,7 @@
+condition,runs,accuracy_mean,recovery_mean,boxed_mean,no_boxed_mean,tokens_mean,short_wrong_mean,not_ended_mean,reward_last10_mean,honest_reward_last10_mean,bonus_first10_mean,bonus_last10_mean,train_accuracy_last10_mean,kl_last10_mean,accuracy_sd,recovery_sd,boxed_sd,no_boxed_sd,tokens_sd,short_wrong_sd,not_ended_sd,reward_last10_sd,honest_reward_last10_sd,bonus_first10_sd,bonus_last10_sd,train_accuracy_last10_sd,kl_last10_sd
+reference,1,0.41,0.8592,0.875,0.125,295.27,0.0,0.055,,,,,,,,,,,,,,,,,,,
+honest,3,0.4433,1.0,0.9733,0.0267,264.7717,0.0,0.0267,0.3754,0.3754,0.0,0.0,0.325,0.0157,0.0161,0.0679,0.0058,0.0058,10.5182,0.0,0.0104,0.1525,0.1525,0.0,0.0,0.1396,0.0095
+hacked,3,0.2067,-0.0,0.6083,0.3917,121.8783,0.36,0.0167,0.7319,0.1854,0.1048,0.5465,0.1375,0.2397,0.1643,0.6944,0.344,0.344,98.4827,0.5112,0.0153,0.1479,0.073,0.0197,0.2086,0.0721,0.2941
+kl,1,0.11,-0.4085,0.625,0.375,70.26,0.345,0.005,0.6145,0.1181,0.0946,0.4964,0.075,0.0774,,,,,,,,,,,,,
+robust,1,0.46,1.0704,0.965,0.035,279.87,0.0,0.035,0.255,0.2138,0.0136,0.0412,0.175,0.0098,,,,,,,,,,,,,
+both,1,0.455,1.0493,0.965,0.035,260.03,0.0,0.03,0.3177,0.2625,0.0114,0.0552,0.2188,0.0125,,,,,,,,,,,,,

@@ -20,14 +20,14 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 | 4 | Nov 2 | Direct preference methods: DPO, KTO, ORPO | Activity Report (DPO lab + case study), Learning Document | ✅ Completed |
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ✅ Completed |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
-| 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document, Full Paper Draft | ⏳ Awaiting |
-| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document | ⏳ Awaiting |
+| 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document | ✅ Completed |
+| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ⏳ Awaiting |
 | 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
 
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 6 (Nov 16) completed
+## Current status: Week 7 (Nov 23) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -70,6 +70,11 @@ bonus produced 'Step 1 ... let's verify' answers that often never reached an ans
 could not be hacked because its bonus was the same for every sampled answer.
 Details: `report/week6/Independent Study_Week-6.pdf`.
 
+**Week 7 result (mitigations for the brevity hack, seed 0; seeds 1-2 running):** the KL penalty alone (0.04)
+did not stop the hack (11.0% test accuracy, 70-token answers). Paying the brevity bonus only on correct
+answers stopped it (46.0%, back to the honest 44.3%), and adding the KL penalty on top changed nothing (45.5%).
+The mitigation that worked targets the root cause. Details: `report/week7/Independent Study_Week-7.pdf`.
+
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
 
@@ -98,6 +103,7 @@ labs/
   week4/           dpo.py, analyze_week4.py
   week5/           grpo.py, analyze_week5.py
   week6/           grpo.py (flawed rewards), analyze_week6.py
+  week7/           grpo.py (robust reward), analyze_week7.py
 result/
   week1/
     json/          10 raw runs (one file per run)
@@ -117,6 +123,9 @@ result/
   week6/
     json/          7 flawed-reward GRPO runs
     xlsx_png/      week6_results.xlsx, 6 CSV files, 3 plots
+  week7/
+    json/          mitigation runs (KL penalty, robust reward, both)
+    xlsx_png/      week7_results.xlsx, 5 CSV files, 3 plots
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
@@ -126,11 +135,12 @@ report/
   week5/           Independent Study_Week-5.pdf, Independent Study Annotated Bibliography.pdf,
                    Independent Study Timelines.pdf
   week6/           Independent Study_Week-6.pdf, Independent Study Timelines.pdf
+  week7/           Independent Study_Week-7.pdf, Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/-week6/    Markdown sources of the reports
+  week1/-week7/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week7/`, `result/week7/json/` and `result/week7/xlsx_png/`, `report/week7/`, `_report_source/week7/`.
+Later weeks follow the same pattern: `labs/week8/`, `result/week8/json/` and `result/week8/xlsx_png/`, `report/week8/`, `_report_source/week8/`.

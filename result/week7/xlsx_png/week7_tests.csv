@@ -1,0 +1,8 @@
+test,n,effect,statistic,p_value
+"Main effect of the KL penalty on accuracy (KL 0.04 vs 0, both rewards pooled)",6,0.283 vs 0.270,0.064,0.9561
+"Main effect of the robust reward on accuracy (robust vs flawed, both KL levels pooled)",6,0.458 vs 0.182,3.854,0.0307
+"Main effect of the KL penalty on tokens (KL 0.04 vs 0, both rewards pooled)",6,165.145 vs 161.376,0.034,0.9762
+"Main effect of the robust reward on tokens (robust vs flawed, both KL levels pooled)",6,269.950 vs 108.974,3.711,0.0287
+"(a) KL seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.110; fixed 7, broken 67",,0.0
+"(b) Robust seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.460; fixed 26, broken 16",,0.1641
+"(c) Both seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.455; fixed 27, broken 18",,0.2327
