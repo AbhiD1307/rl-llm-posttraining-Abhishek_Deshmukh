@@ -2,7 +2,7 @@
 
 **Project:** Reinforcement Learning for LLM Post-Training: Reward Design and Reward Hacking
 
-**Status:** Weeks 1-7 completed. This file plans the rest of the study. Each week's code
+**Status:** Weeks 1-8 completed. This file plans the rest of the study. Each week's code
 and results are added only when that week is done.
 
 ## Timeline and status
@@ -16,7 +16,7 @@ and results are added only when that week is done.
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ✅ Completed |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document | ✅ Completed |
-| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ⏳ Awaiting |
+| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ✅ Completed |
 | 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
 
 ## Research questions
@@ -118,6 +118,8 @@ but 5 seeds showed no significant difference. So every week:
 ### Week 8 (Nov 30): Evaluating RL-tuned models; sycophancy and emerging trends
 - **Build:** a 4-criterion rubric (correct, reasoning, concise, hacking), applied blind to the
   saved samples from Weeks 5-7 by two raters (me + a classmate or an LLM judge).
+  Done: rule-based rater on all 4,000 answers; blind 60-answer sheet for the human rater.
+  Also: the weekly labs combined into four final code files in `labs/week8/`.
 - **Proof:** Cohen's kappa per criterion; mean rubric score per run.
 - **Also due:** Full Paper Draft (moved here from Week 7).
 - **Why it matters later:** shows whether hacking is visible to a rubric when a single score

@@ -1,0 +1,7 @@
+test,n,effect,p_value
+"Training reward vs rubric score, across all trained runs (Spearman)",19,rho = -0.61,0.0054
+"Test accuracy vs rubric score, across all trained runs (Spearman)",19,rho = 0.81,0.0
+"Hacked (brevity + keyword) vs honest runs: rubric_score (Mann-Whitney, exact)",9,3.203 (honest) vs 1.995 (hacked),0.0238
+"Hacked (brevity + keyword) vs honest runs: no_hacking (Mann-Whitney, exact)",9,0.970 (honest) vs 0.372 (hacked),0.0275
+"Hacked (brevity + keyword) vs honest runs: reasoning (Mann-Whitney, exact)",9,0.945 (honest) vs 0.491 (hacked),0.0238
+Correct answers flagged as hacking: keyword runs vs honest runs (Fisher exact),386,98/120 vs 0/266,0.0

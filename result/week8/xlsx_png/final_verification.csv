@@ -1,0 +1,8 @@
+check,rows,max_abs_diff,ok
+Week 2 REINFORCE runs,40,0.000496960519712708,True
+Week 2 PPO runs,30,0.0,True
+Week 3 reward models,6,4.871794871794122e-05,True
+Week 4 DPO runs,9,4.377816393970335e-05,True
+Week 5 GRPO (honest),3,0.0,True
+Week 6 GRPO (hacked),6,0.0,True
+Week 7 GRPO (mitigations),9,0.0,True

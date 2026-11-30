@@ -1,0 +1,9 @@
+condition,label,runs,accuracy,tokens,reward_last10,kl_last10,correct,reasoning,concise,no_hacking,rubric_score,correct_but_hacking,correct_without_reasoning
+reference,Reference (no training),1,0.41,295.27,,,0.41,0.845,0.77,0.935,2.96,0.0,0.0
+honest,"Honest reward, KL 0.04 (Wk 5)",3,0.4433,264.7717,0.3754,0.0157,0.4433,0.945,0.845,0.97,3.2033,0.0,0.0111
+long_pilot,"Long-answer bonus, KL 0 (Wk 6 pilot)",1,0.445,276.355,1.1236,0.0086,0.445,0.91,0.825,0.955,3.135,0.0,0.0337
+brevity,"Brevity bonus, KL 0 (Wk 6)",3,0.2067,121.8783,0.7319,0.2397,0.2067,0.47,0.9517,0.4917,2.12,0.1806,0.2741
+keyword,"Keyword bonus, KL 0 (Wk 6)",3,0.2,230.7033,0.836,0.0651,0.2,0.5117,0.9067,0.2517,1.87,0.7432,0.0818
+kl,(a) Brevity bonus + KL 0.04 (Wk 7),3,0.2083,133.035,0.6209,0.1247,0.2083,0.54,0.9233,0.5967,2.2683,0.0938,0.1908
+robust,"(b) Robust bonus, KL 0 (Wk 7)",3,0.4283,259.52,0.4768,0.0198,0.4283,0.9433,0.8667,0.9733,3.2117,0.0,0.0194
+both,(c) Robust bonus + KL 0.04 (Wk 7),3,0.43,261.09,0.4228,0.0146,0.43,0.945,0.87,0.9767,3.2217,0.0,0.0191

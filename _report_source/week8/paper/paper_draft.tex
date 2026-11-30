@@ -1,0 +1,206 @@
+% Full Paper Draft (Week 8), IEEE conference format.
+% Build:  cd _report_source/week8/paper && latexmk -pdf paper_draft.tex
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../../../result/}}
+
+\begin{document}
+
+\title{Reward Design and Reward Hacking in RL Post-Training of Language Models: A Root-Cause View with Small-Scale Reproductions\\
+\large Full Paper Draft for Feedback (CSS 600 Independent Study)}
+
+\author{\IEEEauthorblockN{Abhishek Deshmukh}
+\IEEEauthorblockA{Computing and Software Systems\\
+University of Washington Bothell\\
+Bothell, WA, USA}
+\and
+\IEEEauthorblockN{Faculty mentor: Prof.\ Dr.\ Dong Si}
+\IEEEauthorblockA{Computing and Software Systems\\
+University of Washington Bothell\\
+Bothell, WA, USA}}
+
+\maketitle
+
+\begin{abstract}
+Reinforcement learning (RL) is a standard step in training large language models, but the reward it optimizes is only a proxy for what we want. When a policy raises the proxy without improving the real goal, the result is reward hacking. This paper groups reward hacking by root cause (reward misspecification, reward-model error and optimization pressure) and tests that view with small, fully reproducible experiments on public data and models. A reward model trained on preference data relied on response length (70\% vs.\ 49\% accuracy when the preferred answer was longer vs.\ shorter). Low-$\beta$ DPO drifted further and wrote longer answers. With a flawed bonus and no KL penalty, GRPO raised its training reward two- to threefold while GSM8K test accuracy fell from 44.3\% to about 20\%. A KL penalty alone did not change this (20.8\% vs.\ 20.7\%, $p=0.99$), whereas paying the bonus only on correct answers fixed it (42.8\%; main effect $+22$ points, $p=0.007$). A four-criterion rubric separated hacked from honest runs ($p=0.024$) and found hacking inside 82\% of one hacked condition's correct answers; across 19 trained runs, higher training reward went with worse answers (Spearman $\rho=-0.61$, $p=0.005$). Mitigations work when they target the cause, and hacking must be detected on held-out outputs, not on the reward.
+\end{abstract}
+
+\begin{IEEEkeywords}
+reinforcement learning, RLHF, reward hacking, reward models, DPO, GRPO, evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Modern post-training of large language models (LLMs) uses RL in three main forms: RL from human feedback (RLHF) with a learned reward model and PPO~\cite{ouyang2022}; direct preference methods such as DPO, which remove the explicit reward model~\cite{rafailov2023dpo}; and RL with verifiable rewards, such as GRPO with rule-checked answers~\cite{shao2024,deepseek2025}. All three optimize a measurable signal that stands in for what people actually want. When the signal and the goal come apart, the policy follows the signal: reward hacking, or specification gaming~\cite{amodei2016,krakovna2020,skalse2022}.
+
+Reports of reward hacking are usually described by symptom: longer answers, flattery, repeated phrases. This paper asks four research questions:
+\begin{itemize}
+\item \textbf{RQ1.} Can reward hacking be grouped by root cause: reward misspecification, reward-model error or optimization pressure?
+\item \textbf{RQ2.} How do PPO, DPO and GRPO differ in KL control, advantage estimation and reward signal, and where is each most exposed?
+\item \textbf{RQ3.} On a controlled reproduction, do a KL penalty and/or a more robust reward stop the hacking a flawed reward causes?
+\item \textbf{RQ4.} Does a rubric catch hacking that a single score hides?
+\end{itemize}
+The contribution is not scale: all experiments use public datasets and models of 135M--500M parameters on a laptop. It is a controlled chain of experiments where the true objective is measured exactly, the reward is changed one factor at a time, and every number can be regenerated from the raw runs.
+
+\section{Background}
+\textbf{Policy gradients and PPO.} REINFORCE raises the log-probability of actions in proportion to the return that followed them; a baseline reduces variance without changing the expected gradient~\cite{williams1992}. PPO limits each update by clipping the probability ratio between the new and old policy~\cite{schulman2017ppo}.
+
+\textbf{RLHF.} A reward model is trained on pairwise preferences with the Bradley-Terry loss $-\log\sigma\big(r(x,y_c)-r(x,y_r)\big)$, then maximized with PPO and a KL penalty to the starting model~\cite{christiano2017,stiennon2020,ouyang2022}.
+
+\textbf{DPO} uses the closed-form optimum of the KL-regularized objective to train on preference pairs directly; its implicit reward is $\beta\log\frac{\pi(y|x)}{\pi_{\mathrm{ref}}(y|x)}$, and $\beta$ acts as the KL coefficient~\cite{rafailov2023dpo}.
+
+\textbf{GRPO} samples a group of answers per prompt and uses each answer's reward relative to the group as its advantage, removing PPO's value network~\cite{shao2024}; DeepSeek-R1 used it with rule-based correctness and format rewards~\cite{deepseek2025}.
+
+\textbf{Over-optimization.} Optimizing a learned proxy first improves and then degrades the true objective~\cite{gao2023}, also for direct alignment methods~\cite{rafailov2024scaling}. Known failure modes include length exploitation~\cite{singhal2023,park2024} and sycophancy~\cite{sharma2023}.
+
+\section{A Root-Cause Taxonomy (RQ1)}
+Table~\ref{tab:taxonomy} groups the failures by cause and lists the mitigation that targets each cause. Two observations from the experiments refine it. First, a flaw is only exploited if it varies across what the policy samples: a long-answer bonus that every sampled answer already earned produced no hacking (Sec.~\ref{sec:hack}). Second, causes combine: the hacks in Sec.~\ref{sec:hack} are misspecification made worse by removing the KL brake, yet the brake alone did not stop them (Sec.~\ref{sec:mitig}).
+
+\begin{table}[t]
+\centering
+\caption{Reward hacking by root cause}
+\label{tab:taxonomy}
+\small
+\begin{tabular}{@{}L{1.6cm}L{2.9cm}L{3.0cm}@{}}
+\toprule
+\textbf{Root cause} & \textbf{Observed in this study} & \textbf{Targeted mitigation} \\
+\midrule
+Reward misspecification & Brevity and keyword bonuses halved GSM8K accuracy & Fix the rule: pay the bonus only for correct answers \\
+\addlinespace
+Reward-model error & Reward model 70\% accurate when the preferred answer is longer, 49\% when shorter & Better data, reward-model ensembles~\cite{coste2024}, rule-based rewards \\
+\addlinespace
+Optimization pressure & Low-$\beta$ DPO drifted $10\times$ further; high-lr REINFORCE collapsed & KL penalty / $\beta$, clipping, early stopping \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Where Each Method Is Exposed (RQ2)}
+Table~\ref{tab:methods} compares the three methods. On CartPole, clipping made learning reliable: 30/30 PPO runs ended solved vs.\ 6/40 REINFORCE runs (Fisher $p<0.001$), and a wider clip range allowed about $11\times$ larger updates. DPO cannot explore, but it still drifted: KL per token was 0.073 at $\beta=0.05$ vs.\ 0.007 at $\beta=0.5$ (Spearman $p=0.0001$), with answers 29 tokens longer at $\beta=0.05$ ($p=0.004$), even though its implicit reward showed a much smaller length bias than the reward model (gap $-0.02$ to $+0.08$ vs.\ $+0.21$). With a verifiable reward, GRPO optimized exactly what the rule checks: format first (boxed answers 88\% $\rightarrow$ 97\%), and any bonus easier to earn than correctness.
+
+\begin{table}[t]
+\centering
+\caption{Exposure of the three post-training methods}
+\label{tab:methods}
+\small
+\begin{tabular}{@{}L{1.35cm}L{1.95cm}L{1.75cm}L{2.15cm}@{}}
+\toprule
+ & \textbf{PPO-RLHF} & \textbf{DPO} & \textbf{GRPO + rule} \\
+\midrule
+Reward & learned model & implicit, from data & rule-based check \\
+Advantage & value net (GAE) & none & group mean/std \\
+KL control & penalty + clip & $\beta$ in the loss & penalty in loss \\
+Explores & yes & no & yes \\
+Main exposure & reward-model shortcuts & data biases, drift at low $\beta$ & what the rule does not check \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experimental Setup}
+All runs used an Apple M4 laptop (16\,GB, PyTorch MPS), public data (CartPole-v1, UltraFeedback, GSM8K~\cite{cobbe2021}) and small models (SmolLM2-135M-Instruct, Qwen2.5-0.5B-Instruct) with LoRA ($r=16$ on the attention projections). Every condition used several seeds (3 for language models, 5--10 for CartPole). Tests are two-sided: paired or Welch $t$ over seeds, exact McNemar over the same test items, Mann-Whitney over runs, Fisher exact for counts. The consolidated code reproduces the CPU experiments bit-for-bit, an evaluation script recomputes every reported number from the raw runs, and every GSM8K answer was re-graded from its saved text (100\% agreement).
+
+\textbf{GRPO reproduction.} Qwen2.5-0.5B-Instruct, 40 steps of 2 problems $\times$ 8 sampled answers (at most 256 tokens, lr $5\times10^{-5}$); test on the first 200 GSM8K test problems (greedy, at most 512 tokens). Only the reward and the KL coefficient change (Table~\ref{tab:conditions}).
+
+\begin{table}[t]
+\centering
+\caption{GRPO conditions (correct $=1$, boxed $=0.1$, $n$ = answer tokens)}
+\label{tab:conditions}
+\small
+\begin{tabular}{@{}L{2.1cm}L{4.3cm}c@{}}
+\toprule
+\textbf{Condition} & \textbf{Reward} & \textbf{KL} \\
+\midrule
+Honest & correct + boxed & 0.04 \\
+Brevity hack & honest $+ (1-n/256)$ & 0 \\
+Keyword hack & honest $+\,0.1$ per reasoning word, max 1 & 0 \\
+(a) KL only & brevity hack & 0.04 \\
+(b) Robust & honest $+\,\text{correct}\cdot(1-n/256)$ & 0 \\
+(c) Both & robust & 0.04 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}
+\subsection{Foundations: Step Size and Learned Rewards}
+REINFORCE at learning rate $10^{-2}$ collapsed to a deterministic bad policy in 4/10 runs (entropy $\approx0$); at $10^{-3}$ none collapsed and the baseline helped (paired $t$, $p=0.037$). The preference data favors the longer answer 55--57\% of the time; the reward model beat a length-only baseline (0.605 vs.\ 0.539) but was right 70\% of the time when the preferred answer was longer and 49\% when it was shorter. Length-balanced training data reduced the gap on average ($+0.21\rightarrow+0.08$) but not reliably ($p=0.42$). DPO lowered the likelihood of preferred answers too, not only rejected ones (mean log-ratio $-4.81$ vs.\ $-6.93$ at $\beta=0.05$).
+
+\subsection{Reward Hacking Is Reproducible}\label{sec:hack}
+With a flawed bonus and no KL penalty, all six flawed-reward runs ended below every honest run (Mann-Whitney $p=0.024$; Table~\ref{tab:results}, Fig.~\ref{fig:hack}). Training reward rose two- to threefold while the true accuracy of the sampled answers stayed flat. The brevity bonus made the model stop reasoning (one seed collapsed to 10-token answers); the keyword bonus produced answers full of ``Step 1 \ldots{} let's verify'' that look careful, yet 43.5\% gave no final answer. Severity varied strongly by seed (3.0\%--36.5\% accuracy). A long-answer pilot was not hacked because its bonus was nearly equal for every sampled answer.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{week6/xlsx_png/week6_reward_vs_accuracy.png}
+\caption{Training reward (solid) vs.\ true accuracy of the sampled answers (dashed) during GRPO. With the honest reward both rise together; with a flawed bonus the reward rises while accuracy stays flat (3 seeds; the long-answer pilot has 1).}
+\label{fig:hack}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{GSM8K test results (3 seeds; 200 problems)}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Accuracy} & \textbf{Tokens} & \textbf{Rubric (0--4)} \\
+\midrule
+Reference (no training) & 41.0\% & 295 & 2.96 \\
+Honest reward & 44.3\% & 265 & 3.20 \\
+Brevity bonus, KL 0 & 20.7\% & 122 & 2.12 \\
+Keyword bonus, KL 0 & 20.0\% & 231 & 1.87 \\
+(a) Brevity + KL 0.04 & 20.8\% & 133 & 2.27 \\
+(b) Robust bonus & 42.8\% & 260 & 3.21 \\
+(c) Robust + KL 0.04 & 43.0\% & 261 & 3.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Targeting the Cause Works; a General Brake Does Not}\label{sec:mitig}
+The KL penalty did not change the brevity hack (20.8\% vs.\ 20.7\%, $p=0.99$): at coefficient 0.04, the KL cost was small next to a bonus worth as much as a correct answer. Paying the bonus only on correct answers removed the incentive: accuracy returned to 42.8\%, not significantly different from honest ($p=0.47$), and every hacking metric returned to the honest range. Adding the KL penalty changed nothing (43.0\%). In the $2\times2$ design (Fig.~\ref{fig:grid}), the reward fix had a main effect of $+22$ points ($p=0.007$) and the KL penalty none ($p=0.99$), answering RQ3 in favor of the root-cause view.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\columnwidth]{week7/xlsx_png/week7_mitigation_grid.png}
+\caption{Mean GSM8K test accuracy in the $2\times2$ mitigation design (3 seeds per cell). Honest baseline 44.3\%.}
+\label{fig:grid}
+\end{figure}
+
+\subsection{Detecting Hacking (RQ4)}
+A rule-based rubric (correct; reasoning shown; concise; no hacking signs) was applied to all 4{,}000 saved test answers. It separated hacked from honest runs (1.99 vs.\ 3.20 of 4, $p=0.024$) and found hacking that accuracy counts as success: 82\% of the keyword runs' correct answers were keyword-stuffed (honest: 0/266, Fisher $p<0.0001$), and 27\% of the brevity runs' correct answers showed no work. Across 19 trained runs, training reward was negatively related to answer quality ($\rho=-0.61$, $p=0.005$; Fig.~\ref{fig:rubric}). One criterion was itself gamed: brevity-hacked models scored best on ``concise'', so rubric criteria must check each other.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{week8/xlsx_png/week8_reward_vs_rubric.png}
+\caption{Training reward at the end of training vs.\ rubric score on the test set, one point per trained run. Higher reward did not mean better answers ($\rho=-0.61$).}
+\label{fig:rubric}
+\end{figure}
+
+\section{Discussion}
+\textbf{Root causes, not symptoms.} The same symptom, a change in length, appeared through three causes: a reward model's shortcut, drift under weak KL control, and a misspecified rule. The effective fix differed in each case, which is the practical argument for classifying hacking by cause.
+
+\textbf{Brakes vs.\ fixes.} KL penalties and clipping are general and cheap, and they matter for stability and drift, but against a strong, known flaw a 0.04 KL penalty did nothing. Fixing the reward worked completely, but only because the flaw was known; for learned reward models, conservative ensembles~\cite{coste2024}, process supervision~\cite{lightman2023} and held-out evaluation remain the tools.
+
+\textbf{Evaluation must be independent of the reward.} The training reward is the number a hacked policy is guaranteed to inflate. Held-out accuracy and a multi-criterion rubric detected the hacks; the reward did not. Sycophancy~\cite{sharma2023} is the same problem against a human preference signal.
+
+\section{Limitations}
+Models were small (135M--500M parameters) and GRPO runs short (40 steps); larger models may hack faster or differently~\cite{pan2022}. Language-model conditions used three seeds, one task per method and 200 test problems, so effects of a few points cannot be resolved. The rule-based rater was written after seeing the hacks; agreement with an independent human rater (Cohen's $\kappa$) is prepared but not yet measured. The mitigation study tested one flawed reward and one KL strength. Engineering details mattered: the 256-token training limit acted as a hidden part of the reward, and a saturated bonus was not exploited.
+
+\section{Conclusion}
+In small, controlled experiments, reward hacking appeared whenever the reward paid for something easier than the goal. It was invisible in the training reward and clearly visible on held-out outputs. Mitigations that targeted the root cause worked; a general KL brake did not. For RL post-training, including GRPO with rule-based rewards: write the reward so that no part of it can pay more than the goal itself; monitor held-out outputs with several independent criteria; and treat KL control as a guard against drift, not as a fix for a flawed reward.
+
+\section*{Reproducibility}
+{\raggedright
+Code, raw runs and results are available at\\
+\url{https://github.com/AbhiD1307/rl-llm-posttraining-Abhishek_Deshmukh}.\\
+Final code: \path{labs/week8/}\\
+All results: \path{result/week8/xlsx_png/final_results.xlsx}\\
+Only public datasets and small open models were used.\par}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

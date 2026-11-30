@@ -21,13 +21,13 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 | 5 | Nov 9 | GRPO and verifiable rewards | Activity Report (GRPO on GSM8K + case study), Learning Document, Annotated Bibliography | ✅ Completed |
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document | ✅ Completed |
-| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ⏳ Awaiting |
+| 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ✅ Completed |
 | 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
 
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 7 (Nov 23) completed
+## Current status: Week 8 (Nov 30) completed
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -70,10 +70,20 @@ bonus produced 'Step 1 ... let's verify' answers that often never reached an ans
 could not be hacked because its bonus was the same for every sampled answer.
 Details: `report/week6/Independent Study_Week-6.pdf`.
 
-**Week 7 result (mitigations for the brevity hack, seed 0; seeds 1-2 running):** the KL penalty alone (0.04)
-did not stop the hack (11.0% test accuracy, 70-token answers). Paying the brevity bonus only on correct
-answers stopped it (46.0%, back to the honest 44.3%), and adding the KL penalty on top changed nothing (45.5%).
-The mitigation that worked targets the root cause. Details: `report/week7/Independent Study_Week-7.pdf`.
+**Week 7 result (mitigations for the brevity hack, 3 seeds):** the KL penalty alone (0.04) did not change
+the hack at all (20.8% vs 20.7% test accuracy, p = 0.99). Paying the brevity bonus only on correct answers
+fixed it (42.8%, honest 44.3%; main effect +22 points, p = 0.007); adding the KL penalty on top changed
+nothing (43.0%). The mitigation that worked targets the root cause. Details:
+`report/week7/Independent Study_Week-7.pdf` (seed 0) and the Week 8 report (all 3 seeds).
+
+**Week 8 result (evaluation, final code):** a 4-criterion rubric on all 4,000 test answers separated hacked
+from honest runs (1.99 vs 3.20 of 4, p = 0.024) and found hacking inside correct answers (82% of the
+keyword runs' correct answers were keyword-stuffed, 0% for honest). Across 19 trained runs, a higher
+training reward went with worse answers (rho = -0.61, p = 0.005). The weekly labs are combined into four
+final files in `labs/week8/`, checked against the original results, and all results into
+`result/week8/xlsx_png/final_results.xlsx`. Details: `report/week8/Independent Study_Week-8.pdf`;
+Full Paper Draft (IEEE conference format): `report/week8/Independent Study Full Paper Draft.pdf`,
+LaTeX source in `_report_source/week8/paper/` (`latexmk -pdf paper_draft.tex`).
 
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
@@ -104,6 +114,8 @@ labs/
   week5/           grpo.py, analyze_week5.py
   week6/           grpo.py (flawed rewards), analyze_week6.py
   week7/           grpo.py (robust reward), analyze_week7.py
+  week8/           FINAL CODE: rl_foundations.py (Wk 1-2), preference_learning.py (Wk 3-4),
+                   grpo_reward_hacking.py (Wk 5-7), evaluate_all.py (Wk 8 + all weeks)
 result/
   week1/
     json/          10 raw runs (one file per run)
@@ -124,8 +136,12 @@ result/
     json/          7 flawed-reward GRPO runs
     xlsx_png/      week6_results.xlsx, 6 CSV files, 3 plots
   week7/
-    json/          mitigation runs (KL penalty, robust reward, both)
+    json/          mitigation runs (KL penalty, robust reward, both; 3 seeds each)
     xlsx_png/      week7_results.xlsx, 5 CSV files, 3 plots
+  week8/
+    json/          all_results.json (every run of Weeks 1-7 + rubric), week8_rubric_answers.json
+    xlsx_png/      final_results.xlsx (whole study), 6 CSV files, 3 plots
+    rating/        blind rating sheet for the human rater
 report/
   week1/           Independent Study_Week-1.pdf, Independent Study Timelines.pdf
   week2/           Independent Study_Week-2.pdf, Independent Study Final Research Paper Proposal.pdf,
@@ -136,11 +152,14 @@ report/
                    Independent Study Timelines.pdf
   week6/           Independent Study_Week-6.pdf, Independent Study Timelines.pdf
   week7/           Independent Study_Week-7.pdf, Independent Study Timelines.pdf
+  week8/           Independent Study_Week-8.pdf, Independent Study Full Paper Draft.pdf,
+                   Independent Study Timelines.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week1/-week7/    Markdown sources of the reports
+  week8/paper/     LaTeX source of the Full Paper Draft (IEEE format)
+  week1/-week8/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
 
-Later weeks follow the same pattern: `labs/week8/`, `result/week8/json/` and `result/week8/xlsx_png/`, `report/week8/`, `_report_source/week8/`.
+Later weeks follow the same pattern: `report/week9/` and `_report_source/week9/` (final paper).

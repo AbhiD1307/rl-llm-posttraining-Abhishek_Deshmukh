@@ -1,8 +1,26 @@
 test,n,effect,statistic,p_value
-"Main effect of the KL penalty on accuracy (KL 0.04 vs 0, both rewards pooled)",6,0.283 vs 0.270,0.064,0.9561
-"Main effect of the robust reward on accuracy (robust vs flawed, both KL levels pooled)",6,0.458 vs 0.182,3.854,0.0307
-"Main effect of the KL penalty on tokens (KL 0.04 vs 0, both rewards pooled)",6,165.145 vs 161.376,0.034,0.9762
-"Main effect of the robust reward on tokens (robust vs flawed, both KL levels pooled)",6,269.950 vs 108.974,3.711,0.0287
+(a) KL vs hacked: accuracy (Welch t over seeds),6,0.208 vs 0.207,0.014,0.9893
+(a) KL vs hacked: tokens (Welch t over seeds),6,133.035 vs 121.878,0.157,0.8835
+(a) KL vs hacked: kl_last10 (Welch t over seeds),6,0.125 vs 0.240,-0.628,0.5802
+(a) KL vs honest: accuracy (Welch t over seeds),6,0.208 vs 0.443,-3.501,0.0689
+(b) Robust vs hacked: accuracy (Welch t over seeds),6,0.428 vs 0.207,2.304,0.141
+(b) Robust vs hacked: tokens (Welch t over seeds),6,259.520 vs 121.878,2.383,0.1325
+(b) Robust vs hacked: kl_last10 (Welch t over seeds),6,0.020 vs 0.240,-1.294,0.3247
+(b) Robust vs honest: accuracy (Welch t over seeds),6,0.428 vs 0.443,-0.815,0.4711
+(c) Both vs hacked: accuracy (Welch t over seeds),6,0.430 vs 0.207,2.312,0.1384
+(c) Both vs hacked: tokens (Welch t over seeds),6,261.090 vs 121.878,2.446,0.1338
+(c) Both vs hacked: kl_last10 (Welch t over seeds),6,0.015 vs 0.240,-1.325,0.3162
+(c) Both vs honest: accuracy (Welch t over seeds),6,0.430 vs 0.443,-0.658,0.5579
+"Main effect of the KL penalty on accuracy (KL 0.04 vs 0, both rewards pooled)",12,0.319 vs 0.318,0.019,0.9852
+"Main effect of the robust reward on accuracy (robust vs flawed, both KL levels pooled)",12,0.429 vs 0.207,4.189,0.0072
+"Main effect of the KL penalty on tokens (KL 0.04 vs 0, both rewards pooled)",12,197.062 vs 190.699,0.12,0.9067
+"Main effect of the robust reward on tokens (robust vs flawed, both KL levels pooled)",12,260.305 vs 127.457,4.121,0.0084
 "(a) KL seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.110; fixed 7, broken 67",,0.0
+"(a) KL seed 1: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.335; fixed 19, broken 34",,0.0534
+"(a) KL seed 2: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.180; fixed 14, broken 60",,0.0
 "(b) Robust seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.460; fixed 26, broken 16",,0.1641
+"(b) Robust seed 1: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.415; fixed 24, broken 23",,1.0
+"(b) Robust seed 2: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.410; fixed 24, broken 24",,1.0
 "(c) Both seed 0: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.455; fixed 27, broken 18",,0.2327
+"(c) Both seed 1: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.395; fixed 18, broken 21",,0.7493
+"(c) Both seed 2: test accuracy vs reference (exact McNemar, 200 problems)",200,"0.410 -> 0.440; fixed 25, broken 19",,0.4514
