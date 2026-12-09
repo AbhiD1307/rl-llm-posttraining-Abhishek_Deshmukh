@@ -8,7 +8,7 @@ post-training (REINFORCE, PPO, reward models, DPO, GRPO), with a focus on
 reward hacking and how to mitigate it.
 
 **Scope note:** this repository uses only public datasets and small open
-models. It contains no iCare data and is separate from my CSS 600 Thesis.
+models. It contains no iCare data and is separate from my CSS 700 Thesis.
 
 ## Timeline
 
