@@ -8,7 +8,7 @@ post-training (REINFORCE, PPO, reward models, DPO, GRPO), with a focus on
 reward hacking and how to mitigate it.
 
 **Scope note:** this repository uses only public datasets and small open
-models. It contains no iCare data and is separate from my CSS 601 thesis work.
+models. It contains no iCare data and is separate from my CSS 600 Thesis.
 
 ## Timeline
 
@@ -94,9 +94,6 @@ final files in `labs/week8/`, checked against the original results, and all resu
 `result/week8/xlsx_png/final_results.xlsx`. Details: `report/week8/Independent Study_Week-8.pdf`;
 Full Paper Draft (IEEE conference format): `report/week8/Independent Study Full Paper Draft.pdf`,
 LaTeX source in `_report_source/week8/paper/` (`latexmk -pdf paper_draft.tex`).
-
-The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
-Work is sent to Dr. Si every Monday by 11:59 pm.
 
 ## Reproduce the results
 
