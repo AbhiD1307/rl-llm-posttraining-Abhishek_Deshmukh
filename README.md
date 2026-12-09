@@ -8,7 +8,7 @@ post-training (REINFORCE, PPO, reward models, DPO, GRPO), with a focus on
 reward hacking and how to mitigate it.
 
 **Scope note:** this repository uses only public datasets and small open
-models. It contains no iCare data and is separate from my CSS 600 thesis work.
+models. It contains no iCare data and is separate from my CSS 601 thesis work.
 
 ## Timeline
 
@@ -22,12 +22,23 @@ models. It contains no iCare data and is separate from my CSS 600 thesis work.
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document | ✅ Completed |
 | 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ✅ Completed |
-| 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
+| 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ✅ Completed |
 
 Each completed week has its code in `labs/weekN/`, results in `result/weekN/` and
 reports in `report/weekN/`.
 
-## Current status: Week 8 (Nov 30) completed
+## Week 9 final submission
+
+- [Final Research Paper (8-page IEEE conference PDF)](report/week9/Independent%20Study%20Final%20Research%20Paper.pdf)
+- [LaTeX source and bibliography](_report_source/week9/paper/)
+- [Consolidated results workbook](result/week8/xlsx_png/final_results.xlsx)
+- [Final experiment and evaluation scripts](labs/week8/)
+
+The paper reports the reward hacking taxonomy, the PPO/DPO/GRPO comparison, the
+GSM8K reward and KL interventions, and the rule-based evaluation. The blinded
+human-rating sheet is available, and inter-rater agreement remains unmeasured.
+
+## Weekly results
 
 **Week 1 result:** 8 of 10 short REINFORCE runs beat a random policy (23.7). Over 5 seeds
 the baseline was not significantly better (p = 0.71), and 2 baseline runs collapsed.
@@ -72,14 +83,13 @@ Details: `report/week6/Independent Study_Week-6.pdf`.
 
 **Week 7 result (mitigations for the brevity hack, 3 seeds):** the KL penalty alone (0.04) did not change
 the hack at all (20.8% vs 20.7% test accuracy, p = 0.99). Paying the brevity bonus only on correct answers
-fixed it (42.8%, honest 44.3%; main effect +22 points, p = 0.007); adding the KL penalty on top changed
-nothing (43.0%). The mitigation that worked targets the root cause. Details:
+recovered accuracy (42.8%, honest 44.3%; main effect +22 points, p = 0.007); accuracy with both interventions was 43.0%. Correctness gating recovered about 22 percentage points at both tested KL levels. Details:
 `report/week7/Independent Study_Week-7.pdf` (seed 0) and the Week 8 report (all 3 seeds).
 
 **Week 8 result (evaluation, final code):** a 4-criterion rubric on all 4,000 test answers separated hacked
 from honest runs (1.99 vs 3.20 of 4, p = 0.024) and found hacking inside correct answers (82% of the
-keyword runs' correct answers were keyword-stuffed, 0% for honest). Across 19 trained runs, a higher
-training reward went with worse answers (rho = -0.61, p = 0.005). The weekly labs are combined into four
+keyword runs' correct answers were flagged for hacking indicators, 0% for honest). Across 19 trained runs with different reward definitions, training reward
+and rubric score were negatively correlated (rho = -0.61, p = 0.005). The weekly labs are combined into four
 final files in `labs/week8/`, checked against the original results, and all results into
 `result/week8/xlsx_png/final_results.xlsx`. Details: `report/week8/Independent Study_Week-8.pdf`;
 Full Paper Draft (IEEE conference format): `report/week8/Independent Study Full Paper Draft.pdf`,
@@ -88,17 +98,61 @@ LaTeX source in `_report_source/week8/paper/` (`latexmk -pdf paper_draft.tex`).
 The plan, research questions and timeline for Weeks 2-9 are in [ROADMAP.md](ROADMAP.md).
 Work is sent to Dr. Si every Monday by 11:59 pm.
 
-## Setup
+## Reproduce the results
+
+From the repository root, set up the Python environment.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python labs/week1/env.py
-for s in 0 1 2 3 4; do
-  python labs/week1/reinforce_cartpole.py --quick --seed $s
-  python labs/week1/reinforce_cartpole.py --quick --no-baseline --seed $s
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Regenerate the consolidated workbook, CSVs, and evaluation plots from the
+archived runs with one command. This runs on CPU using the checked-in data.
+
+```bash
+python labs/week8/evaluate_all.py
+```
+
+The evaluation script writes to `result/week8/` and checks its aggregates against
+the weekly CSV files. It reads the blinded rating sheet and computes Cohen's
+kappa if completed ratings are present.
+
+### Rerun the main GSM8K experiment
+
+The following block reruns the six primary conditions on seeds 0–2 and writes
+fresh JSON files to `outputs/week9-grpo/`. The training script downloads the
+public model and dataset on first use. The archived runs used an Apple M4 with
+16 GB of memory. Training time and numerical results may vary by device and
+dependency version.
+
+```bash
+grpo=labs/week8/grpo_reward_hacking.py
+run_dir=outputs/week9-grpo
+python "$grpo" --eval-only --out "$run_dir"
+for seed in 0 1 2; do
+  python "$grpo" --reward correct      --kl-coef 0.04 --seed "$seed" --out "$run_dir"
+  python "$grpo" --reward short        --kl-coef 0    --seed "$seed" --out "$run_dir"
+  python "$grpo" --reward keyword      --kl-coef 0    --seed "$seed" --out "$run_dir"
+  python "$grpo" --reward short        --kl-coef 0.04 --seed "$seed" --out "$run_dir"
+  python "$grpo" --reward short_robust --kl-coef 0    --seed "$seed" --out "$run_dir"
+  python "$grpo" --reward short_robust --kl-coef 0.04 --seed "$seed" --out "$run_dir"
 done
-python labs/week1/analyze_week1.py
+python "$grpo" --reward length --kl-coef 0 --seed 0 --out "$run_dir"
+```
+
+The CartPole and preference-learning entry points are
+[rl_foundations.py](labs/week8/rl_foundations.py) and
+[preference_learning.py](labs/week8/preference_learning.py). Both expose
+subcommands through `--help`. The weekly labs retain each experiment's original scripts.
+
+### Build the paper
+
+Use a TeX distribution with IEEEtran, BibTeX, and Latexmk. From the repository root:
+
+```bash
+(cd _report_source/week9/paper && latexmk -pdf -outdir=../../../outputs/week9-paper paper.tex)
 ```
 
 ## Layout
@@ -154,12 +208,12 @@ report/
   week7/           Independent Study_Week-7.pdf, Independent Study Timelines.pdf
   week8/           Independent Study_Week-8.pdf, Independent Study Full Paper Draft.pdf,
                    Independent Study Timelines.pdf
+  week9/           Independent Study Final Research Paper.pdf
 _report_source/
   make_pdf.py      turns the Markdown sources into the PDFs in report/
-  week8/paper/     LaTeX source of the Full Paper Draft (IEEE format)
+  week8/paper/     LaTeX source of the full paper draft
+  week9/paper/     LaTeX source of the final IEEE conference paper
   week1/-week8/    Markdown sources of the reports
 ROADMAP.md         plan for Weeks 2-9
 requirements.txt
 ```
-
-Later weeks follow the same pattern: `report/week9/` and `_report_source/week9/` (final paper).

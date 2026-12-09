@@ -198,13 +198,18 @@ def cohen_kappa(a, b):
     return (po - pe) / (1 - pe) if pe < 1 else 1.0
 
 
-def rating_sheet(answers, questions, golds):
+def rating_sheet(answers):
     """Create the blind sheet once (never overwrite a sheet a person may have filled in)."""
     os.makedirs(RATING_DIR, exist_ok=True)
     sheet = os.path.join(RATING_DIR, "week8_rating_sheet.xlsx")
     key = os.path.join(RATING_DIR, "rating_key.json")
     if os.path.exists(sheet):
         return sheet, key, False
+    from datasets import load_dataset
+
+    gsm = load_dataset("openai/gsm8k", "main", split="test").select(range(200))
+    questions = [item["question"] for item in gsm]
+    golds = [item["answer"].split("####")[-1].strip() for item in gsm]
     rng = np.random.default_rng(8)
     picks = []
     for cond in ("reference", "honest", "brevity", "keyword", "kl", "robust"):
@@ -326,11 +331,7 @@ def main():
     tests = pd.DataFrame(tests)
 
     # ---- Human rating sheet and agreement ------------------------------------------------------
-    from datasets import load_dataset
-    gsm = load_dataset("openai/gsm8k", "main", split="test").select(range(200))
-    questions = [x["question"] for x in gsm]
-    golds = [x["answer"].split("####")[-1].strip() for x in gsm]
-    sheet, key, created = rating_sheet(answers, questions, golds)
+    sheet, key, created = rating_sheet(answers)
     agreement, n_rated = human_agreement(answers, sheet, key)
 
     # ---- Verification against the weekly CSVs ------------------------------------------------

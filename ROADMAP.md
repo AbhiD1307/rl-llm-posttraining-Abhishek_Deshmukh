@@ -2,8 +2,7 @@
 
 **Project:** Reinforcement Learning for LLM Post-Training: Reward Design and Reward Hacking
 
-**Status:** Weeks 1-8 completed. This file plans the rest of the study. Each week's code
-and results are added only when that week is done.
+**Status:** Weeks 1–9 completed. The Week 9 paper and reproduction instructions are available in the [README](README.md#week-9-final-submission). Human agreement remains unmeasured.
 
 ## Timeline and status
 
@@ -17,7 +16,7 @@ and results are added only when that week is done.
 | 6 | Nov 16 | Reward hacking and Goodhart's law | Activity Report (flawed-reward lab + case study), Learning Document | ✅ Completed |
 | 7 | Nov 23 | Mitigations: KL penalty, ensembles, process rewards | Activity Report (mitigation lab + case study), Learning Document | ✅ Completed |
 | 8 | Nov 30 | Evaluating RL-tuned models; sycophancy, emerging trends | Activity Report (evaluation rubric), Learning Document, Full Paper Draft | ✅ Completed |
-| 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ⏳ Awaiting |
+| 9 | Dec 7 | Final submission | Final Research Paper, final code repository | ✅ Completed |
 
 ## Research questions
 

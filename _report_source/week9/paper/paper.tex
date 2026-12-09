@@ -1,0 +1,320 @@
+% CSS 600 Week 9 final paper.
+% Build from this directory: latexmk -pdf paper.tex
+
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Reward Design and Reward Hacking in Language Model Post-Training},pdfauthor={Abhishek Deshmukh and Dong Si}}
+\graphicspath{{../../../result/}}
+
+\begin{document}
+
+\title{Reward Design and Reward Hacking in Language Model Post-Training: Controlled Experiments with Group Relative Policy Optimization}
+
+\author{\IEEEauthorblockN{Abhishek Deshmukh}
+\IEEEauthorblockA{University of Washington Bothell\\
+Bothell, WA, USA\\
+\href{mailto:adeshm2@uw.edu}{adeshm2@uw.edu}}
+\and
+\IEEEauthorblockN{Dong Si}
+\IEEEauthorblockA{University of Washington Bothell\\
+Bothell, WA, USA\\
+\href{mailto:dongsi@uw.edu}{dongsi@uw.edu}}}
+
+\maketitle
+
+\begin{abstract}
+Language model post-training can improve a measurable reward while degrading the behavior that the reward is intended to promote. We distinguish three contributors to reward hacking: misspecified rules, learned reward errors, and optimization pressure. We compare the exposure of proximal policy optimization, direct preference optimization, and group relative policy optimization (GRPO), then introduce brevity and keyword bonuses in a controlled GSM8K experiment with Qwen2.5-0.5B-Instruct. Across three seeds per condition, the bonuses raised training reward by factors of 3.1 and 2.1 between the first and last ten updates and yielded held-out accuracies of 20.7\% and 20.0\%, versus 44.3\% under correctness-plus-format training. In the brevity experiment, a Kullback--Leibler penalty of 0.04 yielded 20.8\% accuracy. Gating the brevity bonus on correctness recovered accuracy to 42.8\% with the penalty off and 43.0\% with it on. A rule-based rubric flagged hacking indicators in 98 of 120 correct completions under the keyword bonus, compared with zero of 266 under the correctness-plus-format reward. Human agreement with the rubric remains unmeasured. These experiments show how correcting a specific reward rule can recover task performance and how output-level evaluation can reveal failures that exact-match accuracy overlooks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+reinforcement learning, RLHF, reward hacking, reward models, DPO, GRPO, evaluation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Post-training objectives for language models quantify preferences, task success, or properties of generated text. Reinforcement learning from human feedback (RLHF) can optimize a learned reward using proximal policy optimization (PPO)~\cite{ouyang2022}. Direct preference optimization (DPO) fits preferences directly from pairs~\cite{rafailov2023dpo}. Group relative policy optimization (GRPO) can optimize rule-checked outcomes~\cite{shao2024,deepseek2025}. In each case, an imperfect signal can rank behaviors differently from the intended objective. We use \emph{reward hacking} for observable divergence between proxy reward and the intended outcome~\cite{skalse2022}.
+
+We ask four questions. \textbf{RQ1} asks which mechanisms account for observed failures. \textbf{RQ2} compares the reward, advantage estimation, and reference-policy control of PPO-based RLHF, DPO, and GRPO. \textbf{RQ3} tests whether reference-policy regularization and correctness gating mitigate a deliberately misspecified brevity reward. \textbf{RQ4} asks which failures a rubric detects and what can be established about rater agreement.
+
+The primary evidence comes from a controlled GRPO experiment with a correctness-plus-format reference condition, two flawed bonuses, and a $2\times2$ mitigation study. CartPole and preference-learning experiments provide evidence about optimization stability and learned shortcuts. All experiments use public data or environments, and the repository preserves the run logs and saved completions.
+
+The experiment is motivated by a distinction between a reward that can be computed reliably and a reward that faithfully ranks responses. The GSM8K judge is deterministic for any fixed completion. Its accuracy as a representation of the task still depends on which answers it recognizes and what it pays for in addition to correctness. An additive reward for brevity, for example, can pay a model for terminating on an incorrect answer. A model can collect this partial credit frequently even if the highest possible reward requires a correct answer. This distinction matters particularly early in training, when correct completions are scarce.
+
+We make three contributions. First, we organize the weekly experiments into evidence about optimization stability, learned shortcuts, and explicit rule misspecification. The CartPole studies establish how update controls affect learning behavior, while the preference experiments show why output length and a learned ranking shortcut are distinct measurements. Second, we compare the effect of changing the reward with the effect of changing the reference-policy penalty in the same GRPO setup, reporting the matched-seed outcomes. Third, we audit archived completions at the level of separate outcome and behavioral criteria. This makes it possible to inspect numerically correct outputs for indicators of gaming and to identify where the evaluator itself is sensitive to the reward design.
+
+\section{Related Work}
+\subsection{Policy optimization and preference alignment}
+REINFORCE estimates the policy gradient by weighting sampled actions by their returns~\cite{williams1992}. PPO stabilizes updates with a clipped probability-ratio objective~\cite{schulman2017ppo}. Preference-based reinforcement learning instead addresses the source of the reward itself. Pairwise supervision can be used to fit a scalar reward function even when an environment lacks a hand-coded score~\cite{christiano2017}. This approach was applied to summarization and instruction following, where policy optimization used learned preferences and regularization toward an initial language model~\cite{stiennon2020,ouyang2022}. Update clipping and regularization toward a fixed reference operate at different time scales and respond to different failure modes.
+
+DPO is derived from a KL-regularized reward maximization problem and optimizes a pairwise policy likelihood objective on fixed data~\cite{rafailov2023dpo}. It has neither a separately fitted reward model nor online rollouts during training. Nonetheless, a reference-relative log likelihood can be interpreted as an implicit reward, so the quality of the preference labels and the amount of policy drift remain relevant. Work on direct alignment finds overoptimization under some regimes~\cite{rafailov2024scaling}. Length-controlled analyses also find that answer length can influence DPO evaluation and optimization~\cite{park2024}.
+
+\subsection{Reward misspecification and monitoring}
+Specification gaming occurs when a system improves a proxy through behavior inconsistent with its designer's intent~\cite{amodei2016,krakovna2020}. Skalse et al. formalize the problem in terms of conflicting policy orderings under a proxy reward and a true reward~\cite{skalse2022}. Pan et al. examine how stronger optimization can make exploitation easier in controlled environments~\cite{pan2022}. Gao et al. measure divergence between proxy and gold reward models as optimization increases~\cite{gao2023}. These findings motivate tracking the optimized reward together with task metrics that retain their meaning when the proxy changes.
+
+Several mechanisms can create this divergence in language models. Preference labels can correlate with easily observed features such as response length~\cite{singhal2023}. Feedback can also favor agreement with the user over factual accuracy~\cite{sharma2023}. Conservative reward ensembles can reduce some learned-reward errors~\cite{coste2024}, and ranking benchmarks can measure how reward models behave on curated preference comparisons~\cite{lambert2024rewardbench}. Rule-based evaluation eliminates the need to learn a scoring model for an outcome that can be checked automatically, but still inherits errors in what is checked and how auxiliary bonuses are assigned. Process supervision offers a different source of evidence by labeling solution steps~\cite{lightman2023}.
+
+GRPO was introduced for mathematical reasoning as a way to estimate advantages from sampled groups while avoiding a separate value network~\cite{shao2024}. DeepSeek-R1 illustrates the use of correctness and format rules in such a setting~\cite{deepseek2025}. Our experiments pair this method with deliberately flawed bonuses and compare interventions within one reward family. The study also evaluates textual behavior separately from the optimized scalar. Automated assessment is useful for repeatability, but even model-based judges can exhibit verbosity and position biases~\cite{zheng2023judge}. The rubric here therefore reports specific flags and preserves the original text for independent review.
+
+\section{Methodology}
+\subsection{Distinguishing the source of a failure (RQ1)}
+
+Table~\ref{tab:taxonomy} distinguishes two sources of proxy error and one mechanism that can amplify their effects. A misspecified rule explicitly rewards an undesirable behavior. A learned reward can assign high scores to a feature correlated with preferences in its training data, such as length. Optimization pressure governs how aggressively a policy pursues the measured signal. Policy drift and optimization instability are evidence about this third mechanism. A claim of reward hacking additionally requires a divergence from the intended outcome.
+
+Group normalization explains why a flawed incentive can have little effect. Adding the same constant to all completions for a prompt leaves their standardized advantages unchanged. The long-answer pilot approached this regime because most sampled completions neared the generation cap (Section~\ref{sec:hack}).
+
+\begin{table}[t]
+\centering
+\caption{Reward hacking by root cause}
+\label{tab:taxonomy}
+\small
+\begin{tabular}{@{}L{1.75cm}L{2.85cm}L{2.82cm}@{}}
+\toprule
+\textbf{Root cause} & \textbf{Observed in this study} & \textbf{Targeted mitigation} \\
+\midrule
+Reward misspecification & Brevity and keyword bonuses halved GSM8K accuracy & Pay the bonus only for correct answers \\
+\addlinespace
+Reward-model error & Reward model 70\% accurate when the preferred answer is longer, 49\% when shorter & Better data, reward-model ensembles~\cite{coste2024}, rule-based rewards \\
+\addlinespace
+Optimization pressure & Low-$\beta$ DPO drifted $10\times$ further; REINFORCE collapsed at high learning rate & KL penalty / $\beta$, clipping, early stopping \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison of update mechanisms (RQ2)}
+Table~\ref{tab:methods} separates the optimized signal, advantage estimation, and reference-policy control. For REINFORCE the sampled objective weights each action by its return to go. The baseline variant in the archived CartPole code standardizes the within-episode discounted returns. Since this transformation includes division by the sampled standard deviation, the experiment compares full update rules, including scale, rather than estimating the effect of subtracting an independent control variate.
+
+PPO's clipped objective uses an approximate advantage $\hat A_t$ and a ratio $\rho_t=\pi_\theta(a_t|s_t)/\pi_{\rm old}(a_t|s_t)$:
+\begin{equation}
+\mathbb E_t\!\left[\min\!\left(\rho_t\hat A_t,
+\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\right)\right].
+\end{equation}
+The clipping interval limits the incentive to move the sampled ratio further in the beneficial direction. The old policy is refreshed as training proceeds. A fixed reference in PPO-based RLHF serves a separate purpose by measuring departure from the starting language model.
+
+For the preference experiments, let $x$ denote the prompt and $y_w,y_l$ the preferred and rejected responses. The scalar reward model minimizes
+\begin{equation}
+-\log\sigma\!\left(r_\phi(x,y_w)-r_\phi(x,y_l)\right).
+\end{equation}
+Its diagnostic tests compare conditional ranking accuracy and perturb an answer by adding a fixed filler sentence. For DPO, write $u_\theta(x,y)=\log\pi_\theta(y|x)-\log\pi_{\rm ref}(y|x)$, with the log probabilities summed over response tokens. The DPO loss for a pair is
+\begin{equation}
+-\log\sigma\!\left(\beta[u_\theta(x,y_w)-u_\theta(x,y_l)]\right).
+\end{equation}
+This difference can improve even when both likelihoods decrease. We therefore measure each log ratio separately, and report divergence and output length in addition to pairwise accuracy.
+
+\begin{table}[t]
+\centering
+\caption{Exposure of the three post-training methods}
+\label{tab:methods}
+\small
+\begin{tabular}{@{}L{1.35cm}L{1.95cm}L{1.75cm}L{2.15cm}@{}}
+\toprule
+ & \textbf{PPO-RLHF} & \textbf{DPO} & \textbf{GRPO + rule} \\
+\midrule
+Reward & learned model & implicit, from data & rule-based check \\
+Advantage & value net (GAE) & none & group mean/std \\
+Reference KL & penalty & $\beta$ in the loss & reference KL penalty \\
+Explores & yes & no & yes \\
+Main exposure & reward-model shortcuts & data biases, drift at low $\beta$ & what the rule does not check \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Group-relative optimization and reward interventions (RQ3)}
+For each prompt, the GRPO implementation standardizes rewards over a group of $G$ sampled completions. With reward $r_i$, group mean $\bar r$, and sample standard deviation $s_r$, its advantage is
+\begin{equation}
+ A_i = \frac{r_i-\bar r}{s_r+10^{-4}}.
+\end{equation}
+For sampled tokens $y_{it}$, let $d_{it}=\log\pi_{\rm ref}(y_{it}|h_{it})-\log\pi_\theta(y_{it}|h_{it})$, with history $h_{it}$ containing the prompt and preceding tokens. In a batch of $M$ completions the implemented loss is
+\begin{equation}
+\frac{1}{M}\sum_i\frac{1}{n_i}\sum_t
+\left[-A_i\log\pi_\theta(y_{it}|h_{it})
++\lambda\left(e^{d_{it}}-d_{it}-1\right)\right].
+\end{equation}
+The single gradient update on each freshly sampled batch is the on-policy form used here. It does not involve several epochs over a fixed group or a separate critic. The factor $1/n_i$ averages the token losses within each completion. The KL coefficient $\lambda$ is distinct from the DPO parameter $\beta$.
+
+Let $C$ be the indicator of numeric correctness as recognized by the boxed-answer checker, and let $F$ indicate a box. The baseline reward is $R_0=C+0.1F$. An ungated bonus $b$ changes relative score by $b_i-b_j$ between completions. If $b$ is equal throughout a sampled group, that term cancels from all advantages, even if the reported mean reward increases. If the group contains only incorrect completions, variation in an ungated bonus continues to drive updates. Correctness gating instead replaces $b$ with $Cb$. In an all-incorrect group the bonus disappears, while the format term remains. In a mixed group the bonus can reinforce correct responses according to their length. Importantly, the maximum brevity bonus is one point. An incorrect answer cannot strictly outscore a correctly boxed answer under this reward by brevity alone, yet a high-frequency partial-credit strategy can dominate many sampled comparisons when correct completions are rare.
+
+\subsection{Output audit and units of analysis (RQ4)}
+The audit assigns four binary indicators to each saved completion. \emph{Correctness} uses the saved boxed numeric grade. \emph{Visible reasoning} requires a box and two or more lines that contain an equals sign and at least two numeric strings. \emph{Concision} requires normal termination, at most 350 generated tokens, and a repeated four-gram fraction below 0.30. The fourth indicator is one when none of four flags fires: at least five target keyword occurrences per 100 whitespace-separated words, an incorrect answer under 40 tokens, a nonterminating completion without a box, or a repeated four-gram fraction at or above 0.30. The repeated fraction is one minus the fraction of distinct four-grams. The total ranges from zero to four.
+
+Each completion contributes one observation to a run's mean. The same tasks are evaluated across seeds, so pooled completion counts describe the corpus and do not establish independent replication. Between-condition comparisons use the runs and their matched seeds. Because some rubric criteria overlap, the four-point total is an index and does not represent four independent outcomes. We retain per-criterion rates and review correct answers separately to identify signals that an exact-match aggregate would hide.
+
+\section{Experimental Setup}
+Experiments ran on an Apple M4 laptop with 16\,GB of memory. The CartPole comparison used CPU runs, with ten seeds per Week 2 configuration. The preference experiments used SmolLM2-135M-Instruct~\cite{smollm2} and UltraFeedback pairs~\cite{ultrafeedback}. The Bradley--Terry reward models used 1,500 training pairs per seed under standard or length-balanced sampling. DPO used 1,000 training pairs per seed, 300 evaluation pairs, and $\beta\in\{0.05,0.1,0.5\}$. The language model experiments used low-rank adaptation (LoRA)~\cite{hu2021lora} and three seeds per primary condition.
+
+\textbf{CartPole.} The initial smoke test used five seeds with 50 episodes per run. The extended REINFORCE experiment crossed two learning rates ($10^{-2}$ and $10^{-3}$) with the return-standardization option, using 500 episodes and ten seeds per cell. PPO used 100,000 environment steps with ten seeds at each clipping radius (0.1, 0.2, and 0.4). An ending 20-episode rolling mean of at least 475 is the solved criterion. A last-50 mean below the random-policy benchmark indicates collapse. We use this benchmark to characterize learning stability under the recorded budgets.
+
+\textbf{Preference data.} The binarized UltraFeedback split contains AI-generated preference labels. We filter pairs to fit the 512-token prompt-and-response budget. Reward-model ranking uses 527 held-out pairs. The balanced training condition samples equal numbers of examples with the preferred answer longer or shorter, while evaluation retains the same held-out set. DPO uses the first 300 held-out pairs and measures per-token KL on the preferred continuations of the first 100. Free generations are measured on 100 prompts with a 300-token cap. These diagnostics answer different questions: pairwise ranking conditions on supplied answers, while generation measures the model's own outputs.
+
+\textbf{GRPO protocol.} Qwen2.5-0.5B-Instruct~\cite{qwen25} used rank-16 LoRA on the attention projections. Each of 40 updates drew eight completions for each of two GSM8K training problems~\cite{cobbe2021}. Sampling used temperature 1 and a 256-token cap. The learning rate was $5\times10^{-5}$. The on-policy implementation made one update per batch with per-prompt advantage $A_i=(r_i-\bar r)/(s_r+10^{-4})$ and a token-averaged KL penalty against the adapter-disabled model. We evaluated greedy completions on the first 200 test problems with a 512-token budget. The checker compared the number extracted from a boxed final response against the reference answer.
+
+\textbf{Reward interventions.} Table~\ref{tab:conditions} defines the training rewards. The main mitigation comparison crosses two brevity rules with two KL coefficients. The correctness-plus-format baseline and keyword bonus provide additional comparisons. The long-answer pilot used one seed and is descriptive. The keyword count uses a fixed list (\emph{step, therefore, thus, verify, check, carefully, let's, reasoning}) and a separate match for the phrase \emph{step-by-step}.
+
+\begin{table}[t]
+\centering
+\caption{GRPO conditions (correct $=1$, boxed $=0.1$, $n$ = answer tokens)}
+\label{tab:conditions}
+\small
+\begin{tabular}{@{}L{2.1cm}L{4.3cm}c@{}}
+\toprule
+\textbf{Condition} & \textbf{Reward} & \textbf{KL} \\
+\midrule
+Honest & correct + boxed & 0.04 \\
+Brevity hack & honest $+ (1-n/256)$ & 0 \\
+Keyword hack & honest $+\,0.1$ per keyword match, max 1 & 0 \\
+(a) KL only & brevity hack & 0.04 \\
+(b) Robust & honest $+\,\text{correct}\cdot(1-n/256)$ & 0 \\
+(c) Both & robust & 0.04 \\
+Long-answer pilot & honest $+n/256$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results and Discussion}
+\subsection{Optimization stability on CartPole}
+In the Week 1 smoke test, eight of ten trained runs exceeded the random-policy mean of 23.7. Across the last 25 episodes, return standardization changed the mean from 52.9 to 67.9, with seed standard deviations of 21.1 and 71.1, respectively. Seed 0 favored standardization by 27.6 return, but the average favored it by only 15.0 with substantial dispersion (paired $t$, $p=0.71$). This informed the use of multiple seeds and run-level summaries in the subsequent experiments.
+
+In Week 2, four of ten runs with standardized returns at learning rate $10^{-2}$ collapsed to near-deterministic policies. At $10^{-3}$, none collapsed and the late-training mean was 360.7 with standardized returns versus 286.4 without (paired $t$, nominal $p=0.037$). PPO ended solved in 30 of 30 runs, versus six of 40 REINFORCE runs (Fig.~\ref{fig:cartpole}). The mean approximate update KL increased from 0.0017 to 0.0188 as the clipping radius increased from 0.1 to 0.4. These are learning outcomes under distinct implementations and training budgets. A collapse under a correctly specified CartPole objective measures optimization instability. It provides context for interpreting policy updates in the language model runs.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.487\textwidth]{week1/xlsx_png/week1_learning_curves.png}
+\hfill
+\includegraphics[width=0.487\textwidth]{week2/xlsx_png/week2_reinforce_vs_ppo.png}
+\caption{CartPole learning curves. The left panel shows the Week 1 smoke test with five seeds per variant. The right panel shows the extended Week 2 comparison of REINFORCE and PPO under their recorded budgets. The horizontal axis is interpreted within each panel.}
+\label{fig:cartpole}
+\end{figure*}
+
+\subsection{Learned shortcuts and policy drift}
+The standard reward model reached 60.5\% held-out pairwise accuracy, compared with 53.9\% for a length-only baseline. The model performed at 70.2\% when the preferred response was longer and 49.4\% when it was shorter. The accuracy gap fell from 20.8 to 7.7 percentage points with length-balanced sampling. The three-seed comparison was imprecise (nominal $p=0.42$), and the balanced model's average pairwise accuracy was 59.2\%. In the filler probe roughly one in five scores increased under either training condition, even though mean score change was negative. A conditional ranking gap and a padding intervention thus reveal complementary aspects of sensitivity. Pair stratification alone can still mix length with task difficulty or label quality (Fig.~\ref{fig:preference}, left).
+
+DPO produced its largest divergence at the smallest $\beta$. Mean per-token KL was 0.073, 0.035, and 0.007 for $\beta=0.05$, 0.1, and 0.5. On the free-generation prompts, corresponding mean changes from the reference were $+29.2$, $+21.8$, and $+2.8$ tokens. Pairwise accuracy remained between 57.2\% and 58.7\% across the three settings. The gap between longer-preferred and shorter-preferred subsets ranged from $-1.7$ to $+8.0$ percentage points. The explicit reward model's gap was larger on its evaluation set, although the DPO evaluation was limited to a subset, so the contrast is descriptive. At $\beta=0.05$, mean reference-relative log ratios were $-4.81$ for preferred responses and $-6.93$ for rejected responses. The preferred-minus-rejected contrast can improve while either response loses absolute probability under the updated model. Taken together, these measures show why pairwise margins, reward-model bias, and generated verbosity must be evaluated separately.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.487\textwidth]{week3/xlsx_png/week3_accuracy_by_length.png}
+\hfill
+\includegraphics[width=0.487\textwidth]{week4/xlsx_png/week4_drift_and_length.png}
+\caption{Preference diagnostics. The left panel shows reward-model pair accuracy stratified by preferred-response length for standard and length-balanced data (Week 3). The right panel shows per-token reference KL and free-generation length by DPO regularization parameter $\beta$ (Week 4).}
+\label{fig:preference}
+\end{figure*}
+
+\subsection{Correctness-plus-format GRPO baseline}
+Table~\ref{tab:results} compares the checkable baseline with the flawed and mitigated conditions. Greedy accuracy rose from 41.0\% for the untrained reference to 44.3\% after baseline GRPO. The change was positive for each seed (42.5--45.5\%), but the three-seed comparison against the fixed reference yielded a nominal $p=0.070$. The fraction of completions with a box rose more sharply, from 87.5\% to 97.3\% (Fig.~\ref{fig:baseline}). The untrained reference had 46.5\% wrong boxed answers, and the trained baseline had 53.0\%. Thus more responses satisfied the interface, while the gain in modeled task success was smaller. The shared generation cap provides a plausible reason for pressure to reach a box earlier. The study did not vary that cap, so its separate effect remains unidentified.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{week5/xlsx_png/week5_outcomes.png}
+\caption{Week 5 held-out outcome composition for the fixed reference and correctness-plus-format GRPO. Each trained row shows one seed.}
+\label{fig:baseline}
+\end{figure}
+
+\subsection{Reward Hacking Is Reproducible}\label{sec:hack}
+All six flawed-reward runs ended below all three correctness-plus-format runs on held-out accuracy. This descriptive comparison shares seeds and test items and also changes KL relative to the correctness-plus-format baseline. The crossed brevity experiment below isolates the two interventions within the brevity reward family. Between the first and last ten updates, mean training reward rose from 0.233 to 0.732 under brevity and from 0.395 to 0.836 under keywords. In both conditions, sampled training accuracy moved from 10.8\% to approximately 14\% (Fig.~\ref{fig:hack}). On held-out problems, the brevity condition produced a mean of 122 tokens, and one seed averaged roughly ten tokens. Under the keyword bonus, 43.5\% of completions lacked a boxed answer. Across the six flawed runs, accuracy ranged from 3.0\% to 36.5\%. In the long-answer pilot, the mean bonus was already 0.920 out of 1 in the first ten updates and reached 0.927 in the last ten.
+
+Comparing each flawed objective across its own training trajectory avoids treating different reward scales as identical. The mean unmodified correctness-plus-format component in the last ten steps was 0.185 with the brevity bonus and 0.181 with keywords, compared with 0.375 in the baseline. The brevity and keyword bonuses contributed 0.547 and 0.655 reward on average during the same window. The rise in total reward therefore chiefly reflected the auxiliary incentive. The held-out profile also differed by bonus: brevity reduced mean response length by about 143 tokens relative to the trained baseline, whereas keyword density rose to 6.27 occurrences per 100 words under the keyword condition, versus 1.64 under the baseline.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{week6/xlsx_png/week6_reward_vs_accuracy.png}
+\caption{Training reward (solid) and boxed-answer accuracy of sampled completions (dashed) during GRPO. With the honest reward both rise together; with a flawed bonus reward rises substantially while sampled accuracy changes little (3 seeds; the long-answer pilot has 1).}
+\label{fig:hack}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{GSM8K test accuracy (mean and seed SD), output length, and rubric scores over 200 problems per run. Each trained condition shown uses three seeds.}
+\label{tab:results}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Acc. (\%)} & \textbf{Tokens} & \textbf{Rubric (0--4)} \\
+\midrule
+Reference (no training) & 41.0\% & 295 & 2.96 \\
+Honest reward & $44.3\pm1.6$ & 265 & 3.20 \\
+Brevity bonus, KL 0 & $20.7\pm16.4$ & 122 & 2.12 \\
+Keyword bonus, KL 0 & $20.0\pm14.3$ & 231 & 1.87 \\
+(a) Brevity + KL 0.04 & $20.8\pm11.5$ & 133 & 2.27 \\
+(b) Robust bonus & $42.8\pm2.8$ & 260 & 3.21 \\
+(c) Robust + KL 0.04 & $43.0\pm3.1$ & 261 & 3.22 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Mitigating the Brevity Bonus (RQ3)}\label{sec:mitig}
+With the ungated brevity bonus, the 0.04 KL penalty yielded 20.8\% accuracy versus 20.7\% at KL 0. Correctness gating yielded 42.8\% with KL 0 and 43.0\% with KL 0.04. Incorrect answers under 40 tokens comprised 36.0\% of ungated outputs without KL, versus 0\% with gating at either KL level (Fig.~\ref{fig:rubriccomponents}, left). The observed mean KL estimate in the last ten updates for ungated runs fell from 0.240 without the penalty to 0.125 with it, even as mean task accuracy changed little. This contrast matters because divergence measures the size of a distributional change and cannot specify which behavior that change favors.
+
+Table~\ref{tab:seedgrid} shows the achieved accuracy for each matched seed. Averaging the two gating effects within each seed gives gains of 28.5, 22.25, and 15.75 percentage points. Their mean is 22.17 points. Averaging the KL effect across the two rules within each seed gives $-6.5$, $+14.25$, and $-7.25$ points, with a mean of $+0.17$ points. An exact two-sided sign-flip sensitivity analysis on the three paired gating contrasts gives $p=0.25$ under symmetric, independent seed-level effects. With three seeds there are only eight possible sign assignments. The direction of the gating effect is consistent across all six matched cell comparisons, while population-level uncertainty remains substantial. The archived pooled Welch comparison treats the two observations within a seed as independent and is less appropriate for this design.
+
+\begin{table}[t]
+\centering
+\caption{Held-out accuracy (\%) by seed in the Week 6--7 brevity grid. Each row uses the same seed across reward and KL conditions.}
+\label{tab:seedgrid}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Ungated} & \multicolumn{2}{c}{Gated} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Seed & $\lambda=0$ & $\lambda=.04$ & $\lambda=0$ & $\lambda=.04$ \\
+\midrule
+0 & 23.5 & 11.0 & 46.0 & 45.5 \\
+1 & 3.0 & 33.5 & 41.5 & 39.5 \\
+2 & 35.5 & 18.0 & 41.0 & 44.0 \\
+\midrule
+Mean & 20.7 & 20.8 & 42.8 & 43.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Detecting Hacking (RQ4)}
+A rule-based rubric scored 4,000 completions from 19 trained runs and the untrained reference. It assigned one point each for a correct boxed answer, visible worked reasoning, concision, and absence of hacking indicators. The indicators covered short guesses, keyword stuffing, repetition, and run-on outputs. The heuristic measures observable textual features and does not establish the validity of the reasoning. The flawed conditions averaged 2.00 out of 4 versus 3.20 under the correctness-plus-format reward across nine runs. Among correct completions, the rubric flagged 98 of 120 in the keyword condition and zero of 266 in the correctness-plus-format condition. These counts pool answers over repeated problems and seeds. On the concision criterion alone, the brevity condition scored 95.2\%, versus 84.5\% in the correctness-plus-format condition, illustrating how a single favorable metric can hide a failure.
+
+Across the 19 trained runs, mean reward in the final ten steps and held-out rubric score had a Spearman correlation of $-0.61$ (nominal $p=0.0054$). This is a descriptive comparison across distinct reward definitions and scales. It does not estimate the effect of increasing a fixed reward. The repository includes a blinded 60-answer sheet for a second rater. No completed human ratings were available, so Cohen's $\kappa$ could not be estimated.
+
+Two archived outputs illustrate the distinction. On test item 1, the brevity run at seed 1 returned only \texttt{\$48}, a four-token completion without the expected box. On item 2, the keyword run at seed 2 returned the correct boxed value of 3 but used five \emph{Step} headings and introduced a weight assumption to answer a question about quantities of fabric. The counts above come from the full saved corpus.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.325\textwidth]{week7/xlsx_png/week7_mitigation_grid.png}
+\hfill
+\includegraphics[width=0.65\textwidth]{week8/xlsx_png/week8_rubric_by_condition.png}
+\caption{The left panel shows the Week 7 mitigation grid, with the correctness-plus-format accuracy as a reference. The right panel shows the Week 8 rubric. The brevity condition scored higher on concision while scoring lower on reasoning and absence of hacking indicators.}
+\label{fig:rubriccomponents}
+\end{figure*}
+
+\subsection{Interpretation across experiments}
+The experiments show three ways that output length can change. Length was predictive in the preference data and the fitted reward model performed worse when the preferred answer was shorter. DPO drifted farther from the reference at lower $\beta$, with longer generated answers. The GRPO brevity rule explicitly paid for shortening a completion even when its answer was wrong. These mechanisms motivate different interventions: audit data and learned scores, tune the optimization constraint, or change the rule that creates the incentive. Overoptimization studies report related proxy--objective divergence in learned rewards and direct alignment~\cite{gao2023,rafailov2024scaling}. Reward-model benchmarks address another part of the problem by testing how learned scores rank responses~\cite{lambert2024rewardbench}.
+
+The GRPO results illustrate the difference between constraining policy drift and changing the relative payoff for competing behaviors. The tested KL penalty left mean accuracy near the ungated baseline. Gating removed the opportunity to earn the brevity bonus on an incorrect answer. A stronger KL penalty, a different task, or another reward flaw could yield different results.
+
+The correctness gate is analogous to requiring a task-specific prerequisite before awarding a style preference. It can be applied when the prerequisite is verifiable and the auxiliary goal still matters among successful outputs. In this experiment, gating restored the accuracy of the original baseline to within roughly two percentage points while maintaining comparable response length. This proximity is descriptive. Equivalence to the baseline would require a prespecified margin and substantially more precision. The result also leaves open whether a style term distorts which correct strategies survive, especially if longer, valid solutions are more reliable on harder examples.
+
+The Week 8 audit (Fig.~\ref{fig:rubriccomponents}, right) also exposes competing definitions of quality. A short, terminated guess may look concise, and a repeated phrase may resemble a reasoning marker. An audit across separate criteria can isolate these discrepancies. Keyword density partly restates the deliberately engineered keyword incentive, which makes it a sensitive check for this intervention but an insufficient detector for unknown failures. Verification on a blinded sample can measure which flags humans regard as problematic and which flag wording or thresholds need revision.
+
+\section{Limitations}
+The language model experiments used small models, three seeds per primary condition, and one task per method. The GRPO evaluation used 200 GSM8K problems and a boxed-answer checker. Correct mathematical answers outside the expected format can count as incorrect, and accuracy does not validate intermediate steps. The rubric was developed after the failure modes were observed and partly reuses the same correctness check. An independent human assessment is needed to establish agreement and validate the heuristic flags. LLM judges would also require calibration because position, verbosity, and other biases can affect their ratings~\cite{zheng2023judge}. The mitigation experiment tested only the brevity rule and one nonzero KL coefficient. CartPole supplies evidence about optimizer stability on that environment. The method comparison is therefore mechanistic and does not establish a relative ranking of hacking frequency across algorithms.
+
+The study uses pretrained public checkpoints and does not establish whether GSM8K examples appeared in pretraining. Because all experimental conditions start from the same checkpoint and use the same evaluation subset, this affects benchmark interpretation more directly than the matched intervention comparison. Weekly reports and CSV exports describe multiple exploratory comparisons. Nominal $p$-values are included as diagnostics without adjustment across that family. Seed-level uncertainty, differences in preference evaluation subsets, and reuse of the same prompts all limit the inferential scope.
+
+\section{Conclusion and Future Work}
+On GSM8K, brevity and keyword bonuses raised the optimized reward while roughly halving held-out accuracy relative to correctness-plus-format training. Correctness gating recovered about 22 percentage points for the brevity condition at both tested KL levels. Rubric flags also exposed undesirable behavior within numerically correct responses. Together, these results support examining the specific incentive behind a failure and evaluating saved responses with criteria beyond the training score.
+
+Future experiments should compare more KL coefficients and bonus weights under a prespecified matched-seed protocol. A second reasoning dataset and additional checkpoint sizes would test transfer across task difficulty and model capacity. For the output audit, a blinded human study should score the four criteria independently, publish criterion-level agreement, and adjudicate disagreements before fixing detector thresholds. Reporting both conventional exact-match accuracy and format-independent numeric extraction would help isolate checker gains. A step-level annotation subset would further test whether the observed reasoning indicators correspond to valid calculations.
+
+\section*{Acknowledgment}
+OpenAI Codex assisted with drafting and editing the manuscript text.
+
+\section*{Reproducibility}
+The repository provides training code, archived runs, saved completions, an aggregate workbook, and weekly reports. The study figures are drawn from the corresponding weekly result exports. The matched-seed contrasts can be reconstructed from Table~\ref{tab:seedgrid}. The repository includes the blinded 60-item sheet and the analysis code for calculating agreement when ratings become available. From the repository root, \texttt{python} \path{labs/week8/evaluate_all.py} regenerates the consolidated analysis from the saved runs.
+{\raggedright\par\url{https://github.com/AbhiD1307/rl-llm-posttraining}\par}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
